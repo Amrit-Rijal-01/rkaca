@@ -11,7 +11,7 @@
 
 @section('content')
     <div class="rka-scope" style="margin: 0; padding: 0; overflow-x: hidden;">
-        <main style="margin: 0; padding: 0; width: 100vw;">
+        <main style="margin: 0; padding: 0; width: 100%;">
             <!-- Blog Hero Section -->
             @if ($jumbotrons->isNotEmpty())
                 @foreach ($jumbotrons as $jumbotron)

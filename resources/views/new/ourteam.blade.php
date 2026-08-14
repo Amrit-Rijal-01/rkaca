@@ -6,6 +6,7 @@
 
 @section('styles')
     <link rel="stylesheet" href="@versionedAsset('css/ourteam.css')">
+    @include('new.layouts.links')
 @endsection
 
 @section('content')
@@ -31,7 +32,7 @@
                     <h2 class="gsap-animate">Meet Our Team</h2>
                     <p class="lead gsap-animate">Meet our team of dedicated professionals delivering exceptional results for
                         our clients.</p>
-                    <div class="row g-8">
+                    <div class="row g-3">
                         @foreach ($teams as $index => $team)
                             <div class="col-lg-4 col-md-6 col-12 gsap-animate d-flex align-items-stretch" data-delay="{{ ($index % 3) * 0.08 }}">
                                 <div class="team-card w-100">
@@ -45,8 +46,12 @@
                                     <div class="content">
                                         <h3><span class="name-text" title="{{ $team->name }}">{{ $team->name }}</span></h3>
                                         <p class="role" title="{{ $team->position }}">{{ $team->position }}</p>
-                                        <p class="bio">{{ $team->bio }}</p>
-                                        <span class="read-more-btn" style="display: none;">Read More</span>
+                                        <div class="team-bio">
+                                            <p class="bio">{{ $team->bio }}</p>
+                                        </div>
+                                        <button type="button" class="read-more-btn" data-bs-toggle="modal"
+                                            data-bs-target="#teamModal"
+                                            aria-label="Read more about {{ $team->name }}">Read More</button>
 
                                         @if ($team->linkedin_url || $team->twitter_url || $team->email)
                                             <div class="social-links mt-3">
@@ -81,15 +86,64 @@
         </main>
     </div>
     @include('new.layouts.contactusform')
+
+    <!-- Team Member Modal -->
+    <div class="modal fade" id="teamModal" tabindex="-1" aria-labelledby="teamModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="teamModalLabel">Team Member</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="team-modal-image text-center mb-4">
+                        <img id="teamModalImage" src="" alt="" class="team-modal-img">
+                    </div>
+                    <h3 id="teamModalName" class="text-center"></h3>
+                    <p id="teamModalPosition" class="text-center team-modal-position"></p>
+                    <p id="teamModalBio"></p>
+                    <div id="teamModalSocialLinks" class="social-links mt-4 text-center justify-content-center" style="display: none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @section('scripts')
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <!-- GSAP and ScrollTrigger -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
     <script>
+        $(document).ready(function() {
+            // Team Modal - populate with selected member's details
+            $('.team-card .read-more-btn').on('click', function() {
+                var $card = $(this).closest('.team-card');
+                var image = $card.find('img').attr('src');
+                var name = $card.find('h3 .name-text').text().trim() || $card.find('h3').text().trim();
+                var position = $card.find('.role').text().trim();
+                var bio = $card.find('.bio').text().trim();
+                var $socialLinks = $card.find('.social-links');
+
+                $('#teamModalImage').attr('src', image).attr('alt', name);
+                $('#teamModalName').text(name);
+                $('#teamModalPosition').text(position);
+                $('#teamModalBio').text(bio);
+
+                if ($socialLinks.length && $socialLinks.children().length > 0) {
+                    $('#teamModalSocialLinks').html($socialLinks.html()).css('display', 'flex');
+                } else {
+                    $('#teamModalSocialLinks').empty().hide();
+                }
+            });
+        });
+
         // GSAP Animations
         window.addEventListener('load', function() {
             gsap.registerPlugin(ScrollTrigger);
@@ -169,48 +223,6 @@
                         once: true
                     }
                 });
-            });
-
-            // Setup Read More / Read Less logic for card bios
-            document.querySelectorAll('.team-card').forEach(card => {
-                const bio = card.querySelector('.bio');
-                const btn = card.querySelector('.read-more-btn');
-                if (!bio || !btn) return;
-
-                const checkOverflow = () => {
-                    const wasExpanded = bio.classList.contains('expanded');
-                    if (wasExpanded) {
-                        bio.classList.remove('expanded');
-                    }
-                    
-                    const isOverflowing = bio.scrollHeight > bio.clientHeight;
-                    
-                    if (wasExpanded) {
-                        bio.classList.add('expanded');
-                    }
-                    
-                    if (isOverflowing) {
-                        btn.style.display = 'inline-block';
-                    } else if (!wasExpanded) {
-                        btn.style.display = 'none';
-                    }
-                };
-
-                checkOverflow();
-                window.addEventListener('resize', checkOverflow);
-
-                const toggleExpand = () => {
-                    bio.classList.toggle('expanded');
-                    if (bio.classList.contains('expanded')) {
-                        btn.textContent = 'Read Less';
-                    } else {
-                        btn.textContent = 'Read More';
-                    }
-                    ScrollTrigger.refresh();
-                };
-
-                bio.addEventListener('click', toggleExpand);
-                btn.addEventListener('click', toggleExpand);
             });
 
             // Recalc positions after images affect layout

@@ -313,7 +313,7 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F5F5F5;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -323,4 +323,15 @@
 
 ::-webkit-scrollbar-thumb:hover {
   background: #015A77;
+}
+
+@media (max-width: 991px) {
+  ::-webkit-scrollbar {
+    width: 0px;
+    height: 0px;
+    display: none;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }

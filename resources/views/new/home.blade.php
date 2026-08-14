@@ -22,24 +22,37 @@
             <!-- Hero Section -->
             <section class="hero-section">
                 <div class="hero-slider">
-
-                    @foreach ($jumbotrons as $index => $jumbotron)
-                        <div class="hero-slide hero-slide-{{ $index + 1 }}"
-                            style="background: url('{{ $jumbotron->background_image_url }}') center/cover;">
-                            <div class="hero-content gsap-animate">
-                                <h1>{{ $jumbotron->title }}</h1>
-                                <p>{{ $jumbotron->subtitle }}.</p>
-                                <div class="d-flex flex-wrap justify-content-center gap-3">
-                                    <a href="#" class="btn-primary-filled">{{ $jumbotron->button_text }} <i
-                                            class="fas fa-arrow-right"></i></a>
-                                    <a href="{{ $jumbotron->button_link }}" class="btn-primary-outline">Learn More <i
-                                            class="fas fa-arrow-right"></i></a>
+                    @if ($jumbotrons && $jumbotrons->isNotEmpty())
+                        @foreach ($jumbotrons as $index => $jumbotron)
+                            <div class="hero-slide hero-slide-{{ $index + 1 }}"
+                                style="background-image: linear-gradient(135deg, rgba(0, 33, 63, 0.75), rgba(0, 144, 212, 0.65)), url('{{ $jumbotron->background_image_url ?: 'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=1600&auto=format&fit=crop' }}'); background-position: center; background-size: cover; background-repeat: no-repeat;">
+                                <div class="hero-content gsap-animate">
+                                    <h1>{{ $jumbotron->title }}</h1>
+                                    <p>{{ $jumbotron->subtitle }}</p>
+                                    <div class="d-flex flex-wrap justify-content-center gap-3">
+                                        @if (!empty($jumbotron->button_text))
+                                            <a href="{{ $jumbotron->button_link ?: '/contact' }}" class="btn-primary-filled">{{ $jumbotron->button_text }} <i
+                                                    class="fas fa-arrow-right"></i></a>
+                                        @endif
+                                        <a href="{{ $jumbotron->button_link ?: '/about' }}" class="btn-primary-outline">Learn More <i
+                                                class="fas fa-arrow-right"></i></a>
+                                    </div>
                                 </div>
-
+                            </div>
+                        @endforeach
+                    @else
+                        <div class="hero-slide hero-slide-1"
+                            style="background-image: linear-gradient(135deg, rgba(0, 33, 63, 0.75), rgba(0, 144, 212, 0.65)), url('https://images.unsplash.com/photo-1559526324-4b87b5e36e44?q=80&w=1600&auto=format&fit=crop'); background-position: center; background-size: cover; background-repeat: no-repeat;">
+                            <div class="hero-content gsap-animate">
+                                <h1>Welcome to Roshan Kumar & Associates</h1>
+                                <p>Your trusted partner for comprehensive accounting, taxation, and business advisory services in Nepal.</p>
+                                <div class="d-flex flex-wrap justify-content-center gap-3">
+                                    <a href="/contact" class="btn-primary-filled">Get Started <i class="fas fa-arrow-right"></i></a>
+                                    <a href="/about" class="btn-primary-outline">Learn More <i class="fas fa-arrow-right"></i></a>
+                                </div>
                             </div>
                         </div>
-                    @endforeach
-
+                    @endif
                 </div>
             </section>
             <div class="contanier">

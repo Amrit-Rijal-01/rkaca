@@ -279,34 +279,25 @@
     width: 100%;
 }
 
-.team-card p {
-    font-size: clamp(0.8rem, 2vw, 1.05rem);
-    color: var(--gray);
-    margin-bottom: clamp(0.8rem, 2vw, 1.2rem);
+.team-card .team-bio {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: calc(5 * 1.6em);
+    margin-bottom: 0.6rem;
 }
 
+.team-card .team-bio p,
 .team-card .bio {
     text-align: justify;
     display: -webkit-box;
-    -webkit-line-clamp: 6;
+    -webkit-line-clamp: 5;
     -webkit-box-orient: vertical;
     overflow: hidden;
     text-overflow: ellipsis;
     line-height: 1.6;
-    height: 9.6em;
-    flex-grow: 0;
-    cursor: pointer;
-    transition: color 0.3s ease;
-}
-
-.team-card .bio:hover {
-    color: var(--secondary);
-}
-
-.team-card .bio.expanded {
-    display: block;
-    height: auto;
-    overflow: visible;
+    margin-bottom: 0;
 }
 
 /* Responsive Adjustments */
@@ -540,19 +531,103 @@
 
 /* Read More Button Styling */
 .team-card .read-more-btn {
-    display: inline-block;
-    color: var(--secondary);
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: "Inter", sans-serif;
+    font-size: 0.95rem;
     font-weight: 600;
-    font-size: clamp(0.75rem, 1.8vw, 0.85rem);
+    color: var(--secondary);
     cursor: pointer;
-    margin: 5px auto 10px auto;
+    align-self: center;
+    text-decoration: none;
     transition: var(--transition);
-    text-align: center;
-    border-bottom: 1px dashed transparent;
-    width: fit-content;
+    margin: 5px auto 10px auto;
+    display: inline-block;
 }
 
 .team-card .read-more-btn:hover {
-    color: var(--primary);
-    border-bottom: 1px dashed var(--primary);
+    color: var(--accent);
 }
+
+/* Team Modal */
+#teamModal .modal-content {
+    border: none;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px var(--shadow);
+}
+
+#teamModal .modal-header {
+    background: #eef6fc;
+    border-bottom: 1px solid #dbeafe;
+}
+
+#teamModal .modal-title {
+    font-family: "Lora", serif;
+    font-weight: 700;
+    color: var(--primary);
+}
+
+#teamModal .modal-body {
+    padding: 2rem;
+}
+
+#teamModal .modal-footer {
+    border-top: 1px solid #dbeafe;
+}
+
+.team-modal-img {
+    display: block;
+    width: 140px;
+    height: 140px;
+    object-fit: cover;
+    border-radius: 50%;
+    margin: 0 auto;
+    box-shadow: 0 4px 15px rgba(0, 33, 63, 0.2);
+}
+
+.team-modal-position {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--secondary);
+    margin-bottom: 1.2rem;
+    text-align: center;
+}
+
+#teamModal .modal-body p {
+    font-size: 1.05rem;
+    color: var(--gray);
+    line-height: 1.7;
+    text-align: justify;
+}
+
+#teamModal .modal-body .team-modal-position {
+    text-align: center;
+}
+
+#teamModal .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+}
+
+#teamModal .social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--lighter);
+    color: var(--primary);
+    border-radius: 50%;
+    text-decoration: none;
+    transition: var(--transition);
+    font-size: 16px;
+}
+
+#teamModal .social-links a:hover {
+    background: var(--primary);
+    color: var(--white);
+    transform: translateY(-3px);
+}
+

@@ -702,8 +702,9 @@ body, html {
     }
 
     .hero-content {
-        padding: 1.5rem;
-        width: 100%;
+        padding: 2rem 1.5rem;
+        width: 88%;
+        max-width: 900px;
         margin: 0 auto;
     }
 
@@ -734,8 +735,8 @@ body, html {
     .services-section .section-container,
     .service-details-section .section-container,
     .industries-section .section-container {
-        padding: 0;
-        margin: 0;
+        padding: 0 1rem;
+        margin: 0 auto;
         width: 100%;
     }
 
@@ -819,8 +820,9 @@ body, html {
     }
 
     .hero-content {
-        padding: 1.5rem;
-        width: 100%;
+        padding: 1.5rem 1rem;
+        width: 90%;
+        max-width: 92%;
         margin: 0 auto;
     }
 
@@ -844,6 +846,14 @@ body, html {
     .industries-section {
         padding: 2.5rem 0;
         margin: 0;
+        width: 100%;
+    }
+
+    .services-section .section-container,
+    .service-details-section .section-container,
+    .industries-section .section-container {
+        padding: 0 1rem;
+        margin: 0 auto;
         width: 100%;
     }
 
@@ -919,8 +929,9 @@ body, html {
     }
 
     .hero-content {
-        padding: 1rem;
-        width: 100%;
+        padding: 1.5rem 1rem;
+        width: 90%;
+        max-width: 92%;
         margin: 0 auto;
     }
 
@@ -950,8 +961,8 @@ body, html {
     .services-section .section-container,
     .service-details-section .section-container,
     .industries-section .section-container {
-        padding: 0;
-        margin: 0;
+        padding: 0 1rem;
+        margin: 0 auto;
         width: 100%;
     }
 
@@ -1022,8 +1033,8 @@ body, html {
     }
 
     .hero-content {
-        padding: 0.8rem;
-        width: 100%;
+        padding: 1rem 0.75rem;
+        width: 92%;
         margin: 0 auto;
     }
 
@@ -1046,6 +1057,16 @@ body, html {
     .service-details-section,
     .industries-section {
         padding: 1.5rem 0;
+        margin: 0;
+        width: 100%;
+    }
+
+    .services-section .section-container,
+    .service-details-section .section-container,
+    .industries-section .section-container {
+        padding: 0 0.75rem;
+        margin: 0 auto;
+        width: 100%;
     }
 
     .services-section h2,

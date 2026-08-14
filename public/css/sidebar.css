@@ -1,3 +1,16 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    background-color: #002b4a;
+}
+
+body > .rka-scope:first-child {
+    background: transparent !important;
+}
+
 .rka-scope {
     --primary: #002b4a;
     --secondary: #0080c0;
@@ -63,6 +76,10 @@
     padding: 0 32px;
     z-index: 50;
     box-shadow: 0 4px 15px rgba(0, 59, 92, 0.15);
+    margin: 0;
+    border: none;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
 }
 
 .rka-scope .header-content {
@@ -516,8 +533,10 @@
     position: fixed;
     top: 0;
     left: 0;
-    width: 100vw;
-    height: 100vh;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
     background: rgba(0, 0, 0, 0.6);
     z-index: 998;
     opacity: 0;
@@ -771,8 +790,13 @@
 
 @media (max-width: 575px) {
     .rka-scope .header {
+        top: 0;
+        margin: 0;
+        border: none;
         padding: 0 8px;
         height: 70px;
+        -webkit-transform: translateZ(0);
+        transform: translateZ(0);
     }
     .rka-scope .header-content {
         gap: 6px;
@@ -838,7 +862,9 @@
         padding: 0;
     }
     .section-container {
-        padding: 0;
+        padding: 0 1rem;
+        margin: 0 auto;
+        width: 100%;
     }
     .stats-section,
     .services-section,
@@ -849,11 +875,29 @@
     }
     .hero-content {
         margin: 0 auto;
-        width: 100%;
-        padding: 1rem;
+        width: 90%;
+        max-width: 92%;
+        padding: 1.5rem 1rem;
     }
     footer {
         margin-bottom: 0;
         padding-bottom: 0;
     }
 }
+
+/* Scrollbar track fix */
+::-webkit-scrollbar-track {
+    background: transparent !important;
+}
+
+@media (max-width: 991px) {
+    ::-webkit-scrollbar {
+        width: 0px !important;
+        height: 0px !important;
+        display: none !important;
+    }
+    ::-webkit-scrollbar-track {
+        background: transparent !important;
+    }
+}
+

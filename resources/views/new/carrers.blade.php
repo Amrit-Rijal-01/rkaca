@@ -41,7 +41,7 @@
             <!-- Why Choose Section -->
             <section class="why-choose-section">
                 <div class="section-container">
-                    <h2 class="gsap-animate">Why Choose Chartered Insights?</h2>
+                    <h2 class="gsap-animate">Why Choose Us?</h2>
                     <p class="lead gsap-animate">We believe our people are our greatest asset. That's why we invest in
                         creating an environment where talent thrives and careers flourish.</p>
                     <div class="row g-4">
