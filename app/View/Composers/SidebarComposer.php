@@ -25,7 +25,7 @@ class SidebarComposer
             'footerSetting' => FooterSetting::getInstance(),
             'navigationItems' => NavigationSetting::getSidebarNavigation(),
             'servicesNavItems' => Cache::remember('sidebar_services_nav', 3600, function () {
-                return Service::active()->topLevel()->ordered()->select('id', 'title', 'slug', 'icon', 'parent_id', 'is_sub_service')->take(4)->get();
+                return Service::active()->topLevel()->ordered()->select('id', 'title', 'slug', 'parent_id', 'is_sub_service')->take(4)->get();
             }),
             'industriesNavItems' => Cache::remember('sidebar_industries_nav', 3600, function () {
                 return Industry::active()->ordered()->select('id', 'name', 'slug', 'icon')->take(4)->get();
