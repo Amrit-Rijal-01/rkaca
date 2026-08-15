@@ -32,6 +32,22 @@ class NavigationSetting extends Model
     ];
 
     /**
+     * Boot the model and register model events
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saved(function () {
+            \Illuminate\Support\Facades\Cache::forget('sidebar_navigation_items');
+        });
+
+        static::deleted(function () {
+            \Illuminate\Support\Facades\Cache::forget('sidebar_navigation_items');
+        });
+    }
+
+    /**
      * Scope to get only active navigation items
      */
     public function scopeActive($query)
@@ -48,11 +64,13 @@ class NavigationSetting extends Model
     }
 
     /**
-     * Get all active navigation items for sidebar
+     * Get all active navigation items for sidebar (cached)
      */
     public static function getSidebarNavigation()
     {
-        return static::active()->ordered()->get();
+        return \Illuminate\Support\Facades\Cache::remember('sidebar_navigation_items', 3600, function () {
+            return static::active()->ordered()->get();
+        });
     }
 
     /**

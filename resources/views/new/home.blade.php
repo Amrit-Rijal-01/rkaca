@@ -6,15 +6,18 @@
 
 @section('styles')
     <link rel="stylesheet" href="@versionedAsset('css/home.css')">
-    @include('new.layouts.links')
     <!-- Slick Slider CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick-theme.min.css">
-    <!-- GSAP for Animations -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        /* Critical CSS: Prevent hero slider CLS before Slick JS initializes */
+        .hero-section { min-height: 80vh; overflow: hidden; }
+        .hero-slider { min-height: 80vh; }
+        .hero-slider:not(.slick-initialized) { display: block; overflow: hidden; height: 80vh; }
+        .hero-slider:not(.slick-initialized) .hero-slide:not(:first-child) { display: none !important; }
+        .hero-slider:not(.slick-initialized) .hero-slide:first-child { display: flex !important; height: 80vh; }
+    </style>
 @endsection
-
 
 @section('content')
     <div class="rka-scope">
@@ -55,7 +58,7 @@
                     @endif
                 </div>
             </section>
-            <div class="contanier">
+            <div class="home-main-container">
                 <!-- Latest Insights -->
                 <section class="home-insights-section">
                     <div class="section-container">
@@ -63,7 +66,7 @@
                         <p class="lead gsap-animate">Stay updated with our latest insights and expert commentary.</p>
                         <div class="row g-4">
                             @foreach ($insights as $index => $insight)
-                                <div class="col-12 col-md-6 col-lg-4 gsap-animate" data-delay="{{ $index * 0.2 }}">
+                                <div class="col-12 col-md-6 col-lg-4 gsap-animate" data-delay="{{ $index * 0.1 }}">
                                     <a href="{{ route('insights.detail', $insight->slug) }}" class="article-card-link" style="text-decoration: none; color: inherit; display: block;">
                                         <div class="article-card" @if($insight->featured_image) style="background-image: url('{{ asset('storage/' . $insight->featured_image) }}'); background-size: cover; background-position: center;" @endif>
                                             @if($insight->featured_image)
@@ -97,15 +100,13 @@
                         <div class="row g-4">
                             @foreach ($stats as $index => $stat)
                                 <div class="col-6 col-md-3">
-                                    <div class="stat-item gsap-animate" data-delay="{{ $index * 0.2 }}">
+                                    <div class="stat-item gsap-animate" data-delay="{{ $index * 0.1 }}">
                                         <div class="stat-number" data-target="{{ $stat['number'] ?? 0 }}">
                                             {{ $stat['number'] ?? 0 }}+</div>
                                         <div class="stat-label">{{ $stat['label'] }}</div>
                                     </div>
                                 </div>
                             @endforeach
-
-
                         </div>
                     </div>
                 </section>
@@ -118,7 +119,7 @@
                             business forward with precision, integrity, and strategic insight.</p>
                         <div class="row g-4">
                             @foreach ($services as $index => $service)
-                                <div class="col-md-6 col-lg-4 gsap-animate" data-delay="{{ $index * 0.2 }}">
+                                <div class="col-md-6 col-lg-4 gsap-animate" data-delay="{{ $index * 0.1 }}">
                                     <div class="service-card">
                                         <h3>{{ $service->title }}</h3>
                                         <p>{{ $service->description }}</p>
@@ -127,7 +128,6 @@
                                     </div>
                                 </div>
                             @endforeach
-
                         </div>
                         <a href="/services" class="btn-all gsap-animate">View Services</a>
                     </div>
@@ -137,13 +137,13 @@
                 <section class="why-choose-us">
                     <div class="section-container">
                         <h2 class="gsap-animate">Why Choose
-                            {{ $footerSetting ? $footerSetting->company_name : 'Charter Insights' }}</h2>
+                            {{ $footerSetting ? $footerSetting->company_name : 'Roshan Kumar & Associates' }}</h2>
                         <p class="lead gsap-animate">Partner with us for unmatched expertise, innovative solutions, and a
                             dedication to your business success.</p>
                         <div class="why-choose-grid">
                             <div class="why-choose-image gsap-animate">
                                 <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb&w=800&h=600"
-                                    alt="Team collaboration" class="w-100">
+                                    alt="Team collaboration" width="800" height="600" loading="lazy" decoding="async" class="w-100">
                             </div>
                             @foreach ($why_choose_us as $index => $item)
                                 <div class="feature-item gsap-animate choice-card-{{ $index + 1 }}">
@@ -166,7 +166,7 @@
                             knowledge to meet your unique challenges.</p>
                         <div class="row g-4">
                             @foreach ($industries as $index => $industry)
-                                <div class="col-6 col-md-3 gsap-animate" data-delay="{{ $index * 0.2 }}">
+                                <div class="col-6 col-md-3 gsap-animate" data-delay="{{ $index * 0.1 }}">
                                     <div class="industry-item">
                                         @if (isset($industry->svg_icon))
                                             <div class="industries-icon">
@@ -180,10 +180,8 @@
 
                                         <p>{{ $industry->name }}</p>
                                     </div>
-
                                 </div>
                             @endforeach
-
                         </div>
                         <a href="/industries" class="btn-all gsap-animate">View All Industries</a>
                     </div>
@@ -195,7 +193,7 @@
                     <div class="section-container">
                         <div class="gsap-animate">
                             <h2>Elevate Your Business Today</h2>
-                            <p>Join forces with {{ $footerSetting ? $footerSetting->company_name : 'Charter Insights' }} to
+                            <p>Join forces with {{ $footerSetting ? $footerSetting->company_name : 'Roshan Kumar & Associates' }} to
                                 unlock expert guidance and transformative solutions
                                 tailored to your needs.</p>
                             <div class="cta-buttons">
@@ -211,23 +209,11 @@
         </main>
     </div>
 
-    <!-- jQuery (required for Slick Slider) -->
+    <!-- jQuery & Slick Slider JS -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Slick Slider JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/slick-carousel/1.9.0/slick.min.js"></script>
     <script>
         $(document).ready(function() {
-            // Refresh ScrollTrigger when Slick is initialized
-            $('.hero-slider').on('init', function() {
-                setTimeout(() => {
-                    if (typeof ScrollTrigger !== 'undefined') {
-                        ScrollTrigger.refresh();
-                    }
-                }, 100);
-            });
-
             $('.hero-slider').slick({
                 dots: false,
                 infinite: true,
@@ -257,42 +243,36 @@
             });
 
             $('.hero-slider').on('beforeChange', function(event, slick, currentSlide, nextSlide) {
-                const nextContent = $(slick.$slides[nextSlide]).find('.hero-content');
-                gsap.fromTo(nextContent, {
-                    opacity: 0,
-                    y: 50
-                }, {
-                    opacity: 1,
-                    y: 0,
-                    duration: 1.2,
-                    ease: 'power3.out'
-                });
-            });
-
-            // Backup refresh for ScrollTrigger after slider settles
-            setTimeout(() => {
-                if (typeof ScrollTrigger !== 'undefined') {
-                    ScrollTrigger.refresh();
+                if (typeof gsap !== 'undefined') {
+                    const nextContent = $(slick.$slides[nextSlide]).find('.hero-content');
+                    gsap.fromTo(nextContent, {
+                        opacity: 0,
+                        y: 30
+                    }, {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.8,
+                        ease: 'power2.out'
+                    });
                 }
-            }, 600);
+            });
         });
 
-        // Initialize GSAP Animations as early as possible
+        // Initialize GSAP Animations
         function initAnimations() {
-            gsap.registerPlugin(ScrollTrigger);
+            if (typeof gsap === 'undefined' || typeof ScrollTrigger === 'undefined') return;
 
+            gsap.registerPlugin(ScrollTrigger);
             const nf = new Intl.NumberFormat();
 
             function animateNumber(num) {
                 const target = parseInt(num.getAttribute('data-target'), 10);
                 if (!Number.isFinite(target)) return;
 
-                const obj = {
-                    val: 0
-                };
+                const obj = { val: 0 };
                 gsap.to(obj, {
                     val: target,
-                    duration: 2,
+                    duration: 1.5,
                     ease: 'power2.out',
                     onUpdate: () => {
                         num.textContent = nf.format(Math.round(obj.val)) + '+';
@@ -300,11 +280,8 @@
                 });
             }
 
-            // Animate GSAP elements
             gsap.utils.toArray('.gsap-animate').forEach((el) => {
                 const delay = parseFloat(el.getAttribute('data-delay')) || 0;
-
-                // If this is a stat-item, find its stat-number and set it to 0+ initially so it can count up
                 const statNum = el.querySelector('.stat-number');
                 if (statNum) {
                     statNum.textContent = '0+';
@@ -312,18 +289,17 @@
 
                 gsap.fromTo(el, {
                     opacity: 0,
-                    y: 40
+                    y: 30
                 }, {
                     opacity: 1,
                     y: 0,
-                    duration: 1.2,
-                    delay,
-                    ease: 'power3.out',
+                    duration: 0.8,
+                    delay: delay,
+                    ease: 'power2.out',
                     scrollTrigger: {
                         trigger: el,
-                        start: 'top 85%',
-                        once: true,
-                        invalidateOnRefresh: true
+                        start: 'top 88%',
+                        once: true
                     },
                     onStart: () => {
                         if (statNum) {
@@ -332,8 +308,6 @@
                     }
                 });
             });
-
-            ScrollTrigger.refresh();
         }
 
         if (document.readyState === 'loading') {
@@ -341,10 +315,5 @@
         } else {
             initAnimations();
         }
-
-        // Final refresh when all assets are loaded
-        window.addEventListener('load', function() {
-            ScrollTrigger.refresh();
-        });
     </script>
 @endsection
