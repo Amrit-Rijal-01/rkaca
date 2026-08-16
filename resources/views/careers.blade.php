@@ -30,8 +30,8 @@
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 max-w-2xl mx-auto">
                 <div class="text-center">
                     <h3 class="font-montserrat font-semibold text-deep-chartered-blue mb-2">HR Department</h3>
-                    <p class="text-report-black">careers@charteredinsights.com</p>
-                    <p class="text-report-black">+977-1-4234567 (Ext. 101)</p>
+                    <p class="text-report-black"><a href="mailto:careers@rkaca.com.np">careers@rkaca.com.np</a></p>
+                    <p class="text-report-black"><a href="tel:+9779714543733">+977 971-4543733</a> | <a href="tel:+9779714543743">+977 971-4543743</a></p>
                 </div>
                 <div class="text-center">
                     <h3 class="font-montserrat font-semibold text-deep-chartered-blue mb-2">Office Hours</h3>
@@ -47,9 +47,9 @@
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
                     </svg>
                 </a>
-                <button class="btn-outline" onclick="alert('LinkedIn page will open!')">
+                <a href="https://www.linkedin.com/company/rkaca.com.np/" target="_blank" class="btn-outline">
                     Follow Us on LinkedIn
-                </button>
+                </a>
             </div>
         </div>
     </div>

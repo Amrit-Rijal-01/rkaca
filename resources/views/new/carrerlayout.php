@@ -113,8 +113,8 @@
             <div class="col-12 gsap-animate">
                 <div class="hr-contact-card">
                     <h3>HR Department</h3>
-                    <p><strong>Email:</strong> <a href="mailto:careers@charteredinsights.com" class="text-secondary">careers@charteredinsights.com</a></p>
-                    <p><strong>Phone:</strong> <a href="tel:+97714234567" class="text-secondary">+977-1-4234567 (Ext. 101)</a></p>
+                    <p><strong>Email:</strong> <a href="mailto:careers@rkaca.com.np" class="text-secondary">careers@rkaca.com.np</a></p>
+                    <p><strong>Phone:</strong> <a href="tel:+9779714543733" class="text-secondary">+977 971-4543733</a> | <a href="tel:+9779714543743" class="text-secondary">+977 971-4543743</a></p>
                     <h3>Office Hours</h3>
                     <ul>
                         <li><strong>Sunday - Friday:</strong> 9:00 AM - 6:00 PM</li>
@@ -122,7 +122,7 @@
                     </ul>
                     <div class="d-flex flex-wrap gap-3 justify-content-center">
                         <a href="#apply-general" class="btn-primary-filled"><i class="fas fa-envelope"></i> Contact HR Team</a>
-                        <a href="https://linkedin.com/company/charteredinsights" target="_blank" class="btn-primary-outline"><i class="fab fa-linkedin-in"></i> Follow Us on LinkedIn</a>
+                        <a href="https://www.linkedin.com/company/rkaca.com.np/" target="_blank" class="btn-primary-outline"><i class="fab fa-linkedin-in"></i> Follow Us on LinkedIn</a>
                     </div>
                 </div>
             </div>
