@@ -56,159 +56,34 @@
                             </div>
                             <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="job_type" class="form-label">Job type</label>
+                                    <label for="job_type" class="form-label">Job Type</label>
                                     <select class="form-select" id="job_type" name="job_type" required>
                                         <option value="">Select Type</option>
-                                        <option value="full_time" {{ old('job_type', $job->job_type) == 'full_time' ? 'selected' : '' }}>Full Time</option>
-                                        <option value="part_time" {{ old('job_type', $job->job_type) == 'part_time' ? 'selected' : '' }}>Part Time</option>
+                                        <option value="full-time" {{ old('job_type', $job->job_type) == 'full-time' ? 'selected' : '' }}>Full Time</option>
+                                        <option value="part-time" {{ old('job_type', $job->job_type) == 'part-time' ? 'selected' : '' }}>Part Time</option>
                                         <option value="contract" {{ old('job_type', $job->job_type) == 'contract' ? 'selected' : '' }}>Contract</option>
                                         <option value="internship" {{ old('job_type', $job->job_type) == 'internship' ? 'selected' : '' }}>Internship</option>
                                     </select>
                                 </div>
                             </div>
-                            {{-- <div class="col-md-4">
+                            <div class="col-md-4">
                                 <div class="mb-3">
-                                    <label for="experience_level" class="form-label">Experience Level</label>
-                                    <select class="form-select" id="experience_level" name="experience_level" required>
-                                        <option value="">Select Level</option>
-                                        <option value="entry" {{ old('experience_level', $job->experience_level) == 'entry' ? 'selected' : '' }}>Entry Level</option>
-                                        <option value="mid" {{ old('experience_level', $job->experience_level) == 'mid' ? 'selected' : '' }}>Mid Level</option>
-                                        <option value="senior" {{ old('experience_level', $job->experience_level) == 'senior' ? 'selected' : '' }}>Senior Level</option>
-                                        <option value="lead" {{ old('experience_level', $job->experience_level) == 'lead' ? 'selected' : '' }}>Lead</option>
-                                        <option value="executive" {{ old('experience_level', $job->experience_level) == 'executive' ? 'selected' : '' }}>Executive</option>
+                                    <label for="category" class="form-label">Category</label>
+                                    <select class="form-select" id="category" name="category" required>
+                                        <option value="">Select Category</option>
+                                        <option value="audit" {{ old('category', $job->category) == 'audit' ? 'selected' : '' }}>Audit & Assurance</option>
+                                        <option value="tax" {{ old('category', $job->category) == 'tax' ? 'selected' : '' }}>Tax Advisory</option>
+                                        <option value="advisory" {{ old('category', $job->category) == 'advisory' ? 'selected' : '' }}>Business Advisory</option>
+                                        <option value="support" {{ old('category', $job->category) == 'support' ? 'selected' : '' }}>Support & Admin</option>
                                     </select>
-                                </div>
-                            </div> --}}
-                        </div>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="salary_min" class="form-label">Minimum Salary</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">$</span>
-                                        <input type="number" class="form-control" id="salary_min" name="salary_min"
-                                               value="{{ old('salary_min', $job->salary_min) }}" min="0">
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="mb-3">
-                                    <label for="salary_max" class="form-label">Maximum Salary</label>
-                                    <div class="input-group">
-                                        <span class="input-group-text">$</span>
-                                        <input type="number" class="form-control" id="salary_max" name="salary_max"
-                                               value="{{ old('salary_max', $job->salary_max) }}" min="0">
-                                    </div>
                                 </div>
                             </div>
                         </div>
 
                         <div class="mb-3">
                             <label for="description" class="form-label">Job Description</label>
-                            <textarea class="form-control" id="description" name="description" rows="6" required>{{ old('description', $job->description) }}</textarea>
-                        </div>
-
-                        <!-- Requirements Section -->
-                        <div class="mb-3">
-                            <label class="form-label">Requirements</label>
-                            <small class="form-text text-muted">List the main requirements for this position</small>
-                            <div id="requirements-container" class="mt-2">
-                                @php
-                                    $requirements = old('requirements', $job->requirements ?? []);
-                                    if (is_string($requirements)) {
-                                        $requirements = array_filter(explode("\n", $requirements));
-                                    }
-                                @endphp
-                                @forelse($requirements as $index => $requirement)
-                                    <div class="requirement-item mb-2 d-flex align-items-center">
-                                        <input type="text" name="requirements[]" class="form-control me-2"
-                                               value="{{ trim($requirement) }}" placeholder="Enter requirement">
-                                        <button type="button" class="btn btn-outline-danger btn-sm remove-requirement">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                @empty
-                                    <div class="requirement-item mb-2 d-flex align-items-center">
-                                        <input type="text" name="requirements[]" class="form-control me-2"
-                                               placeholder="Enter requirement">
-                                        <button type="button" class="btn btn-outline-danger btn-sm remove-requirement">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                @endforelse
-                            </div>
-                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-requirement">
-                                <i class="fas fa-plus me-1"></i>Add Requirement
-                            </button>
-                        </div>
-
-                        <!-- Responsibilities Section -->
-                        <div class="mb-3">
-                            <label class="form-label">Responsibilities</label>
-                            <small class="form-text text-muted">List the main responsibilities for this position</small>
-                            <div id="responsibilities-container" class="mt-2">
-                                @php
-                                    $responsibilities = old('responsibilities', $job->responsibilities ?? []);
-                                    if (is_string($responsibilities)) {
-                                        $responsibilities = array_filter(explode("\n", $responsibilities));
-                                    }
-                                @endphp
-                                @forelse($responsibilities as $index => $responsibility)
-                                    <div class="responsibility-item mb-2 d-flex align-items-center">
-                                        <input type="text" name="responsibilities[]" class="form-control me-2"
-                                               value="{{ trim($responsibility) }}" placeholder="Enter responsibility">
-                                        <button type="button" class="btn btn-outline-danger btn-sm remove-responsibility">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                @empty
-                                    <div class="responsibility-item mb-2 d-flex align-items-center">
-                                        <input type="text" name="responsibilities[]" class="form-control me-2"
-                                               placeholder="Enter responsibility">
-                                        <button type="button" class="btn btn-outline-danger btn-sm remove-responsibility">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                @endforelse
-                            </div>
-                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-responsibility">
-                                <i class="fas fa-plus me-1"></i>Add Responsibility
-                            </button>
-                        </div>
-
-                        <!-- Benefits Section -->
-                        <div class="mb-3">
-                            <label class="form-label">Benefits</label>
-                            <small class="form-text text-muted">List the benefits offered with this position</small>
-                            <div id="benefits-container" class="mt-2">
-                                @php
-                                    $benefits = old('benefits', $job->benefits ?? []);
-                                    if (is_string($benefits)) {
-                                        $benefits = array_filter(explode("\n", $benefits));
-                                    }
-                                @endphp
-                                @forelse($benefits as $index => $benefit)
-                                    <div class="benefit-item mb-2 d-flex align-items-center">
-                                        <input type="text" name="benefits[]" class="form-control me-2"
-                                               value="{{ trim($benefit) }}" placeholder="Enter benefit">
-                                        <button type="button" class="btn btn-outline-danger btn-sm remove-benefit">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                @empty
-                                    <div class="benefit-item mb-2 d-flex align-items-center">
-                                        <input type="text" name="benefits[]" class="form-control me-2"
-                                               placeholder="Enter benefit">
-                                        <button type="button" class="btn btn-outline-danger btn-sm remove-benefit">
-                                            <i class="fas fa-trash"></i>
-                                        </button>
-                                    </div>
-                                @endforelse
-                            </div>
-                            <button type="button" class="btn btn-outline-primary btn-sm mt-2" id="add-benefit">
-                                <i class="fas fa-plus me-1"></i>Add Benefit
-                            </button>
+                            <small class="form-text text-muted d-block mb-1">Include the overview, responsibilities, requirements, benefits and salary details here.</small>
+                            <textarea class="form-control" id="description" name="description">{{ old('description', $job->description) }}</textarea>
                         </div>
 
                         <div class="row">
@@ -221,32 +96,22 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="positions_available" class="form-label">Positions Available</label>
-                                    <input type="number" class="form-control" id="positions_available" name="positions_available"
-                                           value="{{ old('positions_available', $job->positions_available) }}" min="1">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select class="form-select" id="status" name="status" required>
+                                        <option value="active" {{ old('status', $job->status) == 'active' ? 'selected' : '' }}>Active</option>
+                                        <option value="paused" {{ old('status', $job->status) == 'paused' ? 'selected' : '' }}>Paused</option>
+                                        <option value="closed" {{ old('status', $job->status) == 'closed' ? 'selected' : '' }}>Closed</option>
+                                    </select>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-check mb-3">
-                                    <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured" value="1"
-                                           {{ old('is_featured', $job->is_featured) ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="is_featured">
-                                        Featured Job
-                                    </label>
-                                </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-check mb-3">
-                                    <input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1"
-                                           {{ old('is_active', $job->is_active) ? 'checked' : '' }}>
-                                    <label class="form-check-label" for="is_active">
-                                        Active
-                                    </label>
-                                </div>
-                            </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured" value="1"
+                                   {{ old('is_featured', $job->is_featured) ? 'checked' : '' }}>
+                            <label class="form-check-label" for="is_featured">
+                                Featured Job
+                            </label>
                         </div>
 
                         <div class="d-flex justify-content-end">
@@ -259,74 +124,26 @@
         </div>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Requirements functionality
-    document.getElementById('add-requirement').addEventListener('click', function() {
-        const container = document.getElementById('requirements-container');
-        const newItem = document.createElement('div');
-        newItem.className = 'requirement-item mb-2 d-flex align-items-center';
-        newItem.innerHTML = `
-            <input type="text" name="requirements[]" class="form-control me-2" placeholder="Enter requirement">
-            <button type="button" class="btn btn-outline-danger btn-sm remove-requirement">
-                <i class="fas fa-trash"></i>
-            </button>
-        `;
-        container.appendChild(newItem);
-    });
-
-    // Responsibilities functionality
-    document.getElementById('add-responsibility').addEventListener('click', function() {
-        const container = document.getElementById('responsibilities-container');
-        const newItem = document.createElement('div');
-        newItem.className = 'responsibility-item mb-2 d-flex align-items-center';
-        newItem.innerHTML = `
-            <input type="text" name="responsibilities[]" class="form-control me-2" placeholder="Enter responsibility">
-            <button type="button" class="btn btn-outline-danger btn-sm remove-responsibility">
-                <i class="fas fa-trash"></i>
-            </button>
-        `;
-        container.appendChild(newItem);
-    });
-
-    // Benefits functionality
-    document.getElementById('add-benefit').addEventListener('click', function() {
-        const container = document.getElementById('benefits-container');
-        const newItem = document.createElement('div');
-        newItem.className = 'benefit-item mb-2 d-flex align-items-center';
-        newItem.innerHTML = `
-            <input type="text" name="benefits[]" class="form-control me-2" placeholder="Enter benefit">
-            <button type="button" class="btn btn-outline-danger btn-sm remove-benefit">
-                <i class="fas fa-trash"></i>
-            </button>
-        `;
-        container.appendChild(newItem);
-    });
-
-    // Remove functionality using event delegation
-    document.addEventListener('click', function(e) {
-        if (e.target.closest('.remove-requirement')) {
-            const container = document.getElementById('requirements-container');
-            if (container.children.length > 1) {
-                e.target.closest('.requirement-item').remove();
-            }
-        }
-
-        if (e.target.closest('.remove-responsibility')) {
-            const container = document.getElementById('responsibilities-container');
-            if (container.children.length > 1) {
-                e.target.closest('.responsibility-item').remove();
-            }
-        }
-
-        if (e.target.closest('.remove-benefit')) {
-            const container = document.getElementById('benefits-container');
-            if (container.children.length > 1) {
-                e.target.closest('.benefit-item').remove();
-            }
-        }
+$(document).ready(function() {
+    // Initialize Summernote
+    $('#description').summernote({
+        placeholder: 'Write job description, responsibilities, requirements, benefits and salary details here...',
+        tabsize: 2,
+        height: 350,
+        toolbar: [
+            ['style', ['style']],
+            ['font', ['bold', 'underline', 'clear']],
+            ['color', ['color']],
+            ['para', ['ul', 'ol', 'paragraph']],
+            ['table', ['table']],
+            ['insert', ['link', 'picture', 'video']],
+            ['view', ['fullscreen', 'codeview', 'help']]
+        ]
     });
 });
 </script>
-@endsection
+@endpush

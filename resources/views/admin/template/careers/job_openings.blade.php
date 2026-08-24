@@ -40,36 +40,7 @@
 
                 <div class="job-details" id="job-{{ $job->id }}" style="display: none;">
                     <div class="job-description">
-                        <h4>Position Overview</h4>
-                        <p>{{ $job->overview }}</p>
-
-                        <h4>Key Responsibilities</h4>
-                        <ul>
-                            @foreach($job->responsibilities_array as $responsibility)
-                            <li>{{ $responsibility }}</li>
-                            @endforeach
-                        </ul>
-
-                        <h4>Requirements</h4>
-                        <ul>
-                            @foreach($job->requirements_array as $requirement)
-                            <li>{{ $requirement }}</li>
-                            @endforeach
-                        </ul>
-
-                        @if($job->benefits_array && count($job->benefits_array) > 0)
-                        <h4>What We Offer</h4>
-                        <ul>
-                            @foreach($job->benefits_array as $benefit)
-                            <li>{{ $benefit }}</li>
-                            @endforeach
-                        </ul>
-                        @endif
-
-                        @if($job->salary_min || $job->salary_max)
-                        <h4>Compensation</h4>
-                        <p>{{ $job->formatted_salary }}</p>
-                        @endif
+                        {!! $job->description !!}
 
                         @if($job->application_deadline)
                         <h4>Application Deadline</h4>

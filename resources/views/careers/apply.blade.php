@@ -21,10 +21,7 @@
                         <div class="flex flex-wrap justify-center gap-4 text-sm text-report-black">
                             <span><strong>Department:</strong> {{ $job->department }}</span>
                             <span><strong>Location:</strong> {{ $job->location }}</span>
-                            <span><strong>Type:</strong> {{ ucfirst(str_replace('_', ' ', $job->type)) }}</span>
-                            @if($job->salary_min || $job->salary_max)
-                                <span><strong>Salary:</strong> {{ $job->formatted_salary }}</span>
-                            @endif
+                            <span><strong>Type:</strong> {{ ucfirst(str_replace('-', ' ', $job->job_type)) }}</span>
                         </div>
                     </div>
                 @endif

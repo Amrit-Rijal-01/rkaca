@@ -11,6 +11,7 @@ use App\Models\JobApplication;
 use App\Models\JobOpening;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Mews\Purifier\Facades\Purifier;
 
 class CareerAdminController extends Controller
 {
@@ -85,43 +86,7 @@ class CareerAdminController extends Controller
 
     public function storeJob(Request $request)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'department' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
-            'type' => 'required|in:full_time,part_time,contract,internship',
-            'experience_level' => 'required|in:entry,mid,senior,lead,executive',
-            'description' => 'required|string',
-            'responsibilities' => 'nullable|array',
-            'responsibilities.*' => 'nullable|string',
-            'requirements' => 'nullable|array',
-            'requirements.*' => 'nullable|string',
-            'benefits' => 'nullable|array',
-            'benefits.*' => 'nullable|string',
-            'salary_min' => 'nullable|numeric|min:0',
-            'salary_max' => 'nullable|numeric|min:0',
-            'application_deadline' => 'nullable|date',
-            'positions_available' => 'nullable|integer|min:1',
-            'is_featured' => 'boolean',
-            'is_active' => 'boolean',
-        ]);
-
-        // Filter out empty strings from arrays
-        if (isset($validated['responsibilities'])) {
-            $validated['responsibilities'] = array_filter($validated['responsibilities'], function ($item) {
-                return ! empty(trim($item));
-            });
-        }
-        if (isset($validated['requirements'])) {
-            $validated['requirements'] = array_filter($validated['requirements'], function ($item) {
-                return ! empty(trim($item));
-            });
-        }
-        if (isset($validated['benefits'])) {
-            $validated['benefits'] = array_filter($validated['benefits'], function ($item) {
-                return ! empty(trim($item));
-            });
-        }
+        $validated = $this->validateJob($request);
 
         JobOpening::create($validated);
         $this->render();
@@ -131,54 +96,38 @@ class CareerAdminController extends Controller
 
     public function editJob(JobOpening $job)
     {
-        // dd($job);
         return view('admin.careers.jobs-edit', compact('job'));
     }
 
     public function updateJob(Request $request, JobOpening $job)
     {
-        $validated = $request->validate([
-            'title' => 'required|string|max:255',
-            'department' => 'required|string|max:255',
-            'location' => 'required|string|max:255',
-            'type' => 'required|in:full_time,part_time,contract,internship',
-            'experience_level' => 'required|in:entry,mid,senior,lead,executive',
-            'description' => 'required|string',
-            'responsibilities' => 'nullable|array',
-            'responsibilities.*' => 'nullable|string',
-            'requirements' => 'nullable|array',
-            'requirements.*' => 'nullable|string',
-            'benefits' => 'nullable|array',
-            'benefits.*' => 'nullable|string',
-            'salary_min' => 'nullable|numeric|min:0',
-            'salary_max' => 'nullable|numeric|min:0',
-            'application_deadline' => 'nullable|date',
-            'positions_available' => 'nullable|integer|min:1',
-            'is_featured' => 'boolean',
-            'is_active' => 'boolean',
-        ]);
-
-        // Filter out empty strings from arrays
-        if (isset($validated['responsibilities'])) {
-            $validated['responsibilities'] = array_filter($validated['responsibilities'], function ($item) {
-                return ! empty(trim($item));
-            });
-        }
-        if (isset($validated['requirements'])) {
-            $validated['requirements'] = array_filter($validated['requirements'], function ($item) {
-                return ! empty(trim($item));
-            });
-        }
-        if (isset($validated['benefits'])) {
-            $validated['benefits'] = array_filter($validated['benefits'], function ($item) {
-                return ! empty(trim($item));
-            });
-        }
+        $validated = $this->validateJob($request);
 
         $job->update($validated);
         $this->render();
 
         return redirect()->route('admin.careers.jobs')->with('success', 'Job opening updated successfully!');
+    }
+
+    private function validateJob(Request $request): array
+    {
+        $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'department' => 'required|string|max:255',
+            'location' => 'required|string|max:255',
+            'job_type' => 'required|in:full-time,part-time,contract,internship',
+            'category' => 'required|in:audit,tax,advisory,support',
+            'description' => 'required|string',
+            'application_deadline' => 'nullable|date',
+            'status' => 'required|in:active,paused,closed',
+            'is_featured' => 'nullable|boolean',
+        ]);
+
+        // Summernote returns rich HTML - sanitise before storing
+        $validated['description'] = Purifier::clean($validated['description']);
+        $validated['is_featured'] = $request->boolean('is_featured');
+
+        return $validated;
     }
 
     public function destroyJob(JobOpening $job)

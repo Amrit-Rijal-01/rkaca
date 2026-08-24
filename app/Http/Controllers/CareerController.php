@@ -50,11 +50,7 @@ class CareerController extends Controller
                     'location' => $job->location,
                     'job_type' => $job->job_type,
                     'category' => $job->category,
-                    'overview' => $job->overview,
-                    'responsibilities_array' => $job->responsibilities_array,
-                    'requirements_array' => $job->requirements_array,
-                    'benefits_array' => $job->benefits_array,
-                    'formatted_salary' => $job->formatted_salary,
+                    'description' => $job->description,
                 ];
             }),
         ]);

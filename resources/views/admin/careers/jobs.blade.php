@@ -30,7 +30,6 @@
                                     <th>Department</th>
                                     <th>Location</th>
                                     <th>Type</th>
-                                    <th>Salary</th>
                                     <th>Featured</th>
                                     <th>Status</th>
                                     <th>Applications</th>
@@ -49,9 +48,8 @@
                                         <td>{{ $job->department }}</td>
                                         <td>{{ $job->location }}</td>
                                         <td>
-                                            <span class="badge bg-info">{{ ucfirst($job->type) }}</span>
+                                            <span class="badge bg-info">{{ ucfirst($job->job_type) }}</span>
                                         </td>
-                                        <td>{{ $job->formatted_salary }}</td>
                                         <td>
                                             <form action="{{ route('admin.careers.jobs.toggle-featured', $job) }}" method="POST" class="d-inline">
                                                 @csrf
@@ -61,8 +59,8 @@
                                             </form>
                                         </td>
                                         <td>
-                                            <span class="badge bg-{{ $job->is_active ? 'success' : 'secondary' }}">
-                                                {{ $job->is_active ? 'Active' : 'Inactive' }}
+                                            <span class="badge bg-{{ $job->status == 'active' ? 'success' : ($job->status == 'paused' ? 'warning' : 'secondary') }}">
+                                                {{ ucfirst($job->status) }}
                                             </span>
                                         </td>
                                         <td>
@@ -90,7 +88,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="9" class="text-center text-muted py-4">
+                                        <td colspan="8" class="text-center text-muted py-4">
                                             No job openings found. <a href="{{ route('admin.careers.jobs.create') }}">Create the first one</a>
                                         </td>
                                     </tr>

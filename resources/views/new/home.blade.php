@@ -172,17 +172,23 @@
                             @foreach ($industries as $index => $industry)
                                 <div class="col-6 col-md-3 gsap-animate" data-delay="{{ $index * 0.1 }}">
                                     <div class="industry-item">
-                                        @if (isset($industry->svg_icon))
-                                            <div class="industries-icon">
-                                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
-                                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                                    stroke-linejoin="round" class="stat-svg-icon">
+                                        <div class="industries-icon">
+                                            <svg width="40" height="40" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                                stroke-linejoin="round" class="stat-svg-icon">
+                                                @if (!empty($industry->svg_icon))
                                                     <path d="{{ $industry->svg_icon }}" />
-                                                </svg>
-                                            </div>
-                                        @endif
+                                                @else
+                                                    {{-- Default fallback icon (factory) --}}
+                                                    <path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z" />
+                                                    <path d="M17 18h1" />
+                                                    <path d="M12 18h1" />
+                                                    <path d="M7 18h1" />
+                                                @endif
+                                            </svg>
+                                        </div>
 
-                                        <p>{{ $industry->name }}</p>
+                                        <p class="industry-name">{{ $industry->name }}</p>
                                     </div>
                                 </div>
                             @endforeach
@@ -261,6 +267,39 @@
                 }
             });
         });
+
+        // Equalize industry card text heights: find the card using the most
+        // text lines and force all name containers to that many line heights.
+        function equalizeIndustryNames() {
+            const names = document.querySelectorAll('.industries-section .industry-name');
+            if (!names.length) return;
+
+            names.forEach((el) => (el.style.minHeight = ''));
+
+            let maxLines = 1;
+            names.forEach((el) => {
+                const styles = getComputedStyle(el);
+                const lineHeight = parseFloat(styles.lineHeight) || parseFloat(styles.fontSize) || 16;
+                const lines = Math.max(1, Math.round(el.scrollHeight / lineHeight));
+                if (lines > maxLines) maxLines = lines;
+            });
+
+            if (maxLines <= 1) return;
+
+            const ref = getComputedStyle(names[0]);
+            const lineHeight = parseFloat(ref.lineHeight) || parseFloat(ref.fontSize) || 16;
+            names.forEach((el) => (el.style.minHeight = maxLines * lineHeight + 'px'));
+        }
+
+        let industryResizeTimer;
+        window.addEventListener('resize', () => {
+            clearTimeout(industryResizeTimer);
+            industryResizeTimer = setTimeout(equalizeIndustryNames, 150);
+        });
+        if (document.fonts && document.fonts.ready) {
+            document.fonts.ready.then(equalizeIndustryNames);
+        }
+        window.addEventListener('load', equalizeIndustryNames);
 
         // Initialize GSAP Animations
         function initAnimations() {

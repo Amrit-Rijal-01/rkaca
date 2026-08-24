@@ -12,49 +12,22 @@
                 <p>{{$job->job_type}}</p>
             </div>
             <div class="btn-container">
-                <button class="btn-primary-outline" data-bs-toggle="collapse" data-bs-target="#s{{ $job->id }}" aria-expanded="false" aria-controls="job-details-{{ $job->id }}">View Details</button>
-                <button class="btn-primary-filled apply-btn" data-bs-toggle="modal" data-bs-target="#applyModal"    
+                <button type="button" class="btn-primary-outline" data-job-toggle aria-expanded="false">View Details</button>
+                <button class="btn-primary-filled apply-btn" data-bs-toggle="modal" data-bs-target="#applyModal"
                     data-job-id="{{ $job->id }}"
                     data-job-title="{{ $job->title }}"
                     data-job-department="{{ $job->category }}"
                     data-job-location="{{ $job->location }}"
-                    data-job-type="{{ $job->job_type }}"
-                    data-job-salary-min="{{ $job->salary_min }}"
-                    data-job-salary-max="{{ $job->salary_max ?? 'N/A' }}">Apply Now</button>
+                    data-job-type="{{ $job->job_type }}">Apply Now</button>
             </div>
         </div>
         <div class="collapse" id="s{{ $job->id }}">
             <div class="job-details">
-                <h4>Position Overview</h4>
-                <p>{{$job->overview}}</p>
-                <h4>Key Responsibilities</h4>
-                <ul>
-                    @foreach(explode("\n", trim($job->responsibilities)) as $item)
-                        @if(!empty(trim($item)))
-                            <li>{{ trim($item) }}</li>
-                        @endif
-                    @endforeach
-                </ul>
-                <h4>Requirements</h4>
-                <ul>
-                    @foreach(explode("\n", trim($job->requirements)) as $item)
-                        @if(!empty(trim($item)))
-                            <li>{{ trim($item) }}</li>
-                        @endif
-                    @endforeach
-                </ul>
-                <h4>What We Offer</h4>
-                <ul>
-                    @foreach(explode("\n", trim($job->benefits)) as $item)
-                        @if(!empty(trim($item)))
-                            <li>{{ trim($item) }}</li>
-                        @endif
-                    @endforeach
-                </ul>
-                <h4>Compensation</h4>
-                <p>NPR {{ number_format($job->salary_min) }} - {{ number_format($job->salary_max) }}</p>
+                {!! $job->description !!}
+                @if($job->application_deadline)
                 <h4>Application Deadline</h4>
                 <p>{{ \Carbon\Carbon::parse($job->application_deadline)->format('F d, Y') }}</p>
+                @endif
             </div>
         </div>
         @endforeach
@@ -145,7 +118,6 @@
                 </div>
                 <div class="row mb-4">
                     <div class="col-md-6"><strong>Type:</strong> <span id="modalJobType">-</span></div>
-                    <div class="col-md-6"><strong>Salary:</strong> NPR <span id="modalJobMin">-</span> - <span id="modalJobMax">-</span></div>
                 </div>
                 <p class="mb-4">We're excited to learn more about you! Please fill out the form below and we'll review your application carefully.</p>
                 <form action="{{ route('job.application.store') }}" method="POST" enctype="multipart/form-data" id="jobApplicationForm">
@@ -266,13 +238,11 @@ $(document).ready(function() {
         const jobDepartment = $(this).data('job-department');
         const jobLocation = $(this).data('job-location');
         const jobType = $(this).data('job-type');
-        const jobSalaryMin = $(this).data('job-salary-min');
-        const jobSalaryMax = $(this).data('job-salary-max');
         const jobId = $(this).data('job-id');
 
         // Debug logging
         console.log('Button clicked:', {
-            jobTitle, jobDepartment, jobLocation, jobType, jobSalaryMin, jobSalaryMax, jobId
+            jobTitle, jobDepartment, jobLocation, jobType, jobId
         });
 
         // Update modal content
@@ -280,8 +250,6 @@ $(document).ready(function() {
         $('#modalJobDepartment').text(' ' + jobDepartment);
         $('#modalJobLocation').text(' ' + jobLocation);
         $('#modalJobType').text(' ' + jobType);
-        $('#modalJobMin').text(jobSalaryMin);
-        $('#modalJobMax').text(jobSalaryMax);
         $('#modalJobId').val(jobId);
     });
 
@@ -299,6 +267,20 @@ $(document).ready(function() {
         // Add any additional validation here if needed
         console.log('Form submitted');
     });
+});
+
+// Toggle job details open/closed and swap the button label.
+// Resolves the details panel relative to the clicked card (no IDs),
+// so it also works for cards cloned by the tab filter / view-more logic.
+$(document).on('click', '[data-job-toggle]', function() {
+    const button = $(this);
+    const details = button.closest('.job-banner').next('.collapse');
+    if (!details.length) return;
+
+    const isOpen = details.hasClass('show');
+    details.toggleClass('show', !isOpen);
+    button.attr('aria-expanded', String(!isOpen));
+    button.text(isOpen ? 'View Details' : 'Hide Details');
 });
 
 // Tab Filtering
