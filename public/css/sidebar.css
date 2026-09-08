@@ -107,8 +107,16 @@ body > .rka-scope:first-child {
     gap: 16px;
 }
 
+.rka-scope .header-content h1,
+.rka-scope .header-content p {
+    margin: 0;
+    padding: 0;
+    line-height: 1.25;
+}
+
 .rka-scope .header .logo {
     transition: transform 0.5s ease;
+    flex-shrink: 0;
 }
 
 .rka-scope .header .logo:hover {

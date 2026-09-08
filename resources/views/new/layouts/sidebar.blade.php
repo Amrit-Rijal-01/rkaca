@@ -51,8 +51,8 @@
     <div class="rka-scope">
         <div class="header">
             <div class="header-content">
-                <div class="flex items-center space-x-3">
-                    <div class="w-12 h-12 bg-white rounded-lg flex items-center justify-center logo">
+                <div class="flex items-center gap-3">
+                    <div class="w-12 h-12 shrink-0 bg-white rounded-lg flex items-center justify-center logo">
                         @if ($homeSetting && $homeSetting->home_logo)
                             <img src="{{ asset('storage/' . $homeSetting->home_logo) }}" alt="Company Logo"
                                 width="40" height="40" class="w-10 h-10 object-contain rounded" loading="eager" decoding="async">
@@ -63,11 +63,11 @@
                             </svg>
                         @endif
                     </div>
-                    <div>
-                        <h1 class="text-white font-lora font-bold text-xl">
+                    <div class="flex min-w-0 flex-col justify-center leading-tight">
+                        <h1 class="m-0 p-0 text-white font-lora font-bold text-xl leading-tight">
                             {{ $footerSetting ? $footerSetting->company_name : 'Roshan Kumar & Associates' }}
                         </h1>
-                        <p class="text-white/80 text-sm font-roboto">
+                        <p class="m-0 p-0 text-white/80 text-sm font-roboto leading-tight">
                             {{ $footerSetting ? $footerSetting->company_tagline : 'Chartered Accountants' }}
                         </p>
                     </div>

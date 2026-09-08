@@ -17,8 +17,8 @@
     <div class="container mx-auto px-4">
         <div class="flex justify-between items-center py-4">
             {{-- Logo --}}
-            <a href="{{ route('home') }}" class="flex items-center space-x-3">
-                <div class="w-12 h-12 bg-fresh-teal rounded-lg flex items-center justify-center">
+            <a href="{{ route('home') }}" class="flex items-center gap-3">
+                <div class="w-12 h-12 shrink-0 bg-fresh-teal rounded-lg flex items-center justify-center">
                     {{-- Centered white "R" SVG --}}
                     <svg width="32" height="32" viewBox="0 0 32 32" fill="none" class="w-8 h-8"
                         xmlns="http://www.w3.org/2000/svg">
@@ -27,11 +27,11 @@
                             font-weight="bold">R</text>
                     </svg>
                 </div>
-                <div class="hidden md:block">
-                    <h1 class="text-crisp-white font-montserrat font-bold text-xl">
+                <div class="hidden md:flex min-w-0 flex-col justify-center leading-tight">
+                    <h1 class="m-0 p-0 text-crisp-white font-montserrat font-bold text-xl leading-tight">
                         Roshan Kumar &amp; Associates
                     </h1>
-                    <p class="text-crisp-white/80 text-sm">Chartered Accountants</p>
+                    <p class="m-0 p-0 text-crisp-white/80 text-sm leading-tight">Chartered Accountants</p>
                 </div>
             </a>
 
