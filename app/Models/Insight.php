@@ -4,11 +4,18 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Insight extends Model
 {
     use HasFactory;
+
+    /**
+     * Max number of insights shown on the homepage.
+     * Admin picks these via the "Featured / Show on Homepage" flag.
+     */
+    public const HOMEPAGE_LIMIT = 3;
 
     protected $fillable = [
         'title',
@@ -40,6 +47,22 @@ class Insight extends Model
     ];
 
     /**
+     * Boot the model and register model events
+     */
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::saved(function () {
+            Cache::forget('home_insights_list');
+        });
+
+        static::deleted(function () {
+            Cache::forget('home_insights_list');
+        });
+    }
+
+    /**
      * Get published insights
      */
     public function scopePublished($query)
@@ -63,6 +86,69 @@ class Insight extends Model
     public function scopeFeatured($query)
     {
         return $query->where('is_featured', true);
+    }
+
+    /**
+     * Count how many homepage slots are currently taken.
+     * Only published + active featured insights occupy a visible slot.
+     */
+    public static function homepageFeaturedCount(): int
+    {
+        return static::published()->featured()->count();
+    }
+
+    /**
+     * Check whether another insight can be featured on the homepage.
+     */
+    public static function canFeatureOnHomepage(?int $ignoreId = null): bool
+    {
+        $query = static::published()->featured();
+
+        if ($ignoreId) {
+            $query->where('id', '!=', $ignoreId);
+        }
+
+        return $query->count() < static::HOMEPAGE_LIMIT;
+    }
+
+    /**
+     * Get the insights for the homepage.
+     *
+     * Priority:
+     *  1. Admin-selected featured insights (published + active), ordered
+     *     by sort_order then newest published_at, up to $limit.
+     *  2. Fallback: newest published + active insights (excluding the
+     *     ones already picked) to fill any remaining slots.
+     *
+     * Guarantees: never more than $limit; returns latest insights when
+     * nothing is selected; returns fewer than $limit only when fewer
+     * published insights exist in total.
+     */
+    public static function getHomepageInsights(int $limit = self::HOMEPAGE_LIMIT)
+    {
+        $columns = ['id', 'title', 'slug', 'excerpt', 'category', 'featured_image', 'published_at'];
+
+        $featured = static::published()
+            ->featured()
+            ->select($columns)
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('published_at', 'desc')
+            ->take($limit)
+            ->get();
+
+        if ($featured->count() >= $limit) {
+            return $featured;
+        }
+
+        $fallback = static::where('status', 'published')
+            ->where('is_active', true)
+            ->whereNotIn('id', $featured->pluck('id')->all())
+            ->select($columns)
+            ->orderBy('published_at', 'desc')
+            ->take($limit - $featured->count())
+            ->get();
+
+        return $featured->concat($fallback);
     }
 
     /**

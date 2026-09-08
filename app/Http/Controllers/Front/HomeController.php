@@ -48,12 +48,7 @@ class HomeController extends Controller
         $jumbotrons = JumbotronHelper::getSlides('home');
 
         $insights = Cache::remember('home_insights_list', 3600, function () {
-            return Insight::where('status', 'published')
-                ->where('is_active', true)
-                ->select('id', 'title', 'slug', 'excerpt', 'category', 'featured_image', 'published_at')
-                ->orderBy('published_at', 'desc')
-                ->take(3)
-                ->get();
+            return Insight::getHomepageInsights(Insight::HOMEPAGE_LIMIT);
         });
 
         $stats = $homeSetting->statistics ?? [];

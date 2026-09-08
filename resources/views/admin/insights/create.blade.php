@@ -169,11 +169,17 @@
                                 <div class="mb-3">
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="is_featured"
-                                            name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }}>
+                                            name="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }}
+                                            {{ ($homepageCount ?? 0) >= ($homepageLimit ?? 3) ? 'disabled' : '' }}>
                                         <label class="form-check-label" for="is_featured">
-                                            Featured Insight
+                                            Show on Homepage <span class="badge bg-secondary">{{ $homepageCount ?? 0 }}/{{ $homepageLimit ?? 3 }} used</span>
                                         </label>
                                     </div>
+                                    @if (($homepageCount ?? 0) >= ($homepageLimit ?? 3))
+                                        <div class="form-text text-warning">Homepage slots are full. Unfeature an insight from the list first.</div>
+                                    @else
+                                        <div class="form-text">Featured insights appear on the homepage first (max {{ $homepageLimit ?? 3 }}). Empty slots fill automatically with the latest insights.</div>
+                                    @endif
                                 </div>
 
                                 <div class="mb-3">

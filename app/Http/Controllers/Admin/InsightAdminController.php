@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Insight;
 use App\Models\InsightCategory;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -21,14 +22,25 @@ class InsightAdminController extends Controller
 
         $categories = InsightCategory::active()->orderBy('sort_order')->get();
 
-        return view('admin.insights.index', compact('insights', 'categories'));
+        $homepageLimit = Insight::HOMEPAGE_LIMIT;
+        $homepageCount = Insight::homepageFeaturedCount();
+        $homepageInsights = Insight::published()->featured()
+            ->orderBy('sort_order', 'asc')
+            ->orderBy('published_at', 'desc')
+            ->take($homepageLimit)
+            ->get();
+
+        return view('admin.insights.index', compact('insights', 'categories', 'homepageLimit', 'homepageCount', 'homepageInsights'));
     }
 
     public function create()
     {
         $categories = InsightCategory::active()->orderBy('sort_order')->get();
 
-        return view('admin.insights.create', compact('categories'));
+        $homepageLimit = Insight::HOMEPAGE_LIMIT;
+        $homepageCount = Insight::homepageFeaturedCount();
+
+        return view('admin.insights.create', compact('categories', 'homepageLimit', 'homepageCount'));
     }
 
     public function store(Request $request)
@@ -57,6 +69,13 @@ class InsightAdminController extends Controller
         $data['is_active'] = $request->has('is_active') ? true : false;
         $data['tags'] = null; // Tags are removed
 
+        // Enforce homepage limit: only published + active featured insights occupy slots
+        $wouldBeVisible = ($data['status'] ?? '') === 'published' && ! empty($data['is_active']);
+        if (! empty($data['is_featured']) && $wouldBeVisible && ! Insight::canFeatureOnHomepage()) {
+            return back()->withInput()
+                ->with('error', 'Homepage slots are full ('.Insight::HOMEPAGE_LIMIT.'/'.Insight::HOMEPAGE_LIMIT.'). Unfeature an insight currently shown on the homepage first.');
+        }
+
         // Set default values
         if (! isset($data['is_active'])) {
             $data['is_active'] = true;
@@ -76,6 +95,7 @@ class InsightAdminController extends Controller
         }
 
         Insight::create($data);
+        Cache::forget('home_insights_list');
         $this->renderInsights();
 
         return redirect()->route('admin.insights.index')
@@ -91,7 +111,10 @@ class InsightAdminController extends Controller
     {
         $categories = InsightCategory::active()->orderBy('sort_order')->get();
 
-        return view('admin.insights.edit', compact('insight', 'categories'));
+        $homepageLimit = Insight::HOMEPAGE_LIMIT;
+        $homepageCount = Insight::homepageFeaturedCount();
+
+        return view('admin.insights.edit', compact('insight', 'categories', 'homepageLimit', 'homepageCount'));
     }
 
     public function update(Request $request, Insight $insight)
@@ -120,6 +143,13 @@ class InsightAdminController extends Controller
         $data['is_active'] = $request->has('is_active') ? true : false;
         $data['tags'] = null; // Tags are removed
 
+        // Enforce homepage limit (ignore this record when counting)
+        $wouldBeVisible = ($data['status'] ?? '') === 'published' && ! empty($data['is_active']);
+        if (! empty($data['is_featured']) && $wouldBeVisible && ! Insight::canFeatureOnHomepage($insight->id)) {
+            return back()->withInput()
+                ->with('error', 'Homepage slots are full ('.Insight::HOMEPAGE_LIMIT.'/'.Insight::HOMEPAGE_LIMIT.'). Unfeature an insight currently shown on the homepage first.');
+        }
+
         // Handle content (PDF) upload
         if ($request->hasFile('content')) {
             if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf')) {
@@ -139,6 +169,7 @@ class InsightAdminController extends Controller
         }
 
         $insight->update($data);
+        Cache::forget('home_insights_list');
         $this->renderInsights();
 
         return redirect()->route('admin.insights.index')
@@ -158,6 +189,7 @@ class InsightAdminController extends Controller
         }
 
         $insight->delete();
+        Cache::forget('home_insights_list');
         $this->renderInsights();
 
         return redirect()->route('admin.insights.index')
@@ -239,7 +271,15 @@ class InsightAdminController extends Controller
 
     public function toggleStatus(Insight $insight)
     {
+        // Activating a featured + published insight occupies a homepage slot
+        $activating = ! $insight->is_active;
+        if ($activating && $insight->is_featured && $insight->status === 'published' && ! Insight::canFeatureOnHomepage($insight->id)) {
+            return redirect()->route('admin.insights.index')
+                ->with('error', 'Homepage slots are full ('.Insight::HOMEPAGE_LIMIT.'/'.Insight::HOMEPAGE_LIMIT.'). Unfeature an insight currently shown on the homepage first.');
+        }
+
         $insight->update(['is_active' => ! $insight->is_active]);
+        Cache::forget('home_insights_list');
 
         return redirect()->route('admin.insights.index')
             ->with('success', 'Insight status updated successfully.');
@@ -247,10 +287,23 @@ class InsightAdminController extends Controller
 
     public function toggleFeatured(Insight $insight)
     {
+        // Featuring a published + active insight occupies a homepage slot
+        $featuring = ! $insight->is_featured;
+        $occupiesSlot = $insight->status === 'published' && $insight->is_active;
+        if ($featuring && $occupiesSlot && ! Insight::canFeatureOnHomepage($insight->id)) {
+            return redirect()->route('admin.insights.index')
+                ->with('error', 'Only '.Insight::HOMEPAGE_LIMIT.' insights can be shown on the homepage. Unfeature one first to feature this insight.');
+        }
+
         $insight->update(['is_featured' => ! $insight->is_featured]);
+        Cache::forget('home_insights_list');
+
+        $message = $insight->fresh()->is_featured
+            ? 'Insight will now be shown on the homepage.'
+            : 'Insight removed from the homepage selection. Latest published insight will fill its place automatically.';
 
         return redirect()->route('admin.insights.index')
-            ->with('success', 'Insight featured status updated successfully.');
+            ->with('success', $message);
     }
 
     public function renderInsights()
@@ -264,9 +317,13 @@ class InsightAdminController extends Controller
             ->limit(6)
             ->get();
 
+        // Homepage fragment must mirror the live homepage: featured picks
+        // first, then latest published insights as automatic fallback.
+        $homepageInsights = Insight::getHomepageInsights(Insight::HOMEPAGE_LIMIT);
+
         Helper::putCache('insights.featured', view('admin.template.insights.featured', compact('featuredInsights'))->render());
         Helper::putCache('insights.recent', view('admin.template.insights.recent', compact('recentInsights'))->render());
-        Helper::putCache('home.insights', view('admin.template.home.insights', compact('recentInsights'))->render());
+        Helper::putCache('home.insights', view('admin.template.home.insights', ['recentInsights' => $homepageInsights])->render());
     }
 
     public function renderCategories()

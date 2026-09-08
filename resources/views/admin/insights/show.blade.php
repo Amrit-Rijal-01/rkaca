@@ -20,7 +20,7 @@
                             {{ ucfirst($insight->status) }}
                         </span>
                         @if($insight->is_featured)
-                            <span class="badge bg-primary">Featured</span>
+                            <span class="badge bg-primary" title="Shown on the homepage"><i class="fas fa-star"></i> Homepage</span>
                         @endif
                     </div>
                 </div>

@@ -36,6 +36,23 @@
                         </div>
                     @endif
 
+                    <div class="alert {{ ($homepageCount ?? 0) >= ($homepageLimit ?? 3) ? 'alert-warning' : 'alert-info' }} d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <strong><i class="fas fa-home me-1"></i> Homepage Insights: {{ $homepageCount ?? 0 }}/{{ $homepageLimit ?? 3 }} slots used</strong>
+                            @if (($homepageCount ?? 0) > 0 && isset($homepageInsights))
+                                <div class="small mt-1">
+                                    Showing on homepage:
+                                    {{ $homepageInsights->pluck('title')->map(fn($t) => \Illuminate\Support\Str::limit($t, 40))->join(' | ') }}
+                                </div>
+                            @else
+                                <div class="small mt-1">
+                                    Nothing selected — the homepage automatically shows the latest published insights.
+                                </div>
+                            @endif
+                        </div>
+                        <small class="text-muted">Use the <i class="fas fa-star"></i> button in Actions to feature / unfeature. Remaining slots fill automatically with the latest insights.</small>
+                    </div>
+
                     <div class="table-responsive">
                         <table class="table table-striped" id="insightsTable">
                             <thead>
@@ -45,7 +62,7 @@
                                     <th>Author</th>
                                     <th>Category</th>
                                     <th>Status</th>
-                                    <th>Featured</th>
+                                    <th>Homepage</th>
                                     <th>Published</th>
                                     <th>Actions</th>
                                 </tr>
@@ -94,8 +111,8 @@
                     </td>
                     <td>
                         @if ($insight->is_featured)
-                            <span class="badge bg-primary">
-                                <i class="fas fa-star"></i> Featured
+                            <span class="badge bg-primary" title="Shown on the homepage">
+                                <i class="fas fa-star"></i> Homepage
                             </span>
                         @else
                             <span class="text-muted">No</span>
@@ -118,6 +135,14 @@
                                 title="Edit">
                                 <i class="fas fa-edit"></i>
                             </a>
+                            <form action="{{ route('admin.insights.toggle-featured', $insight) }}" method="POST" class="d-inline"
+                                title="{{ $insight->is_featured ? 'Remove from homepage' : 'Show on homepage' }}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm {{ $insight->is_featured ? 'btn-warning' : 'btn-outline-warning' }}"
+                                    title="{{ $insight->is_featured ? 'Remove from homepage' : 'Show on homepage' }}">
+                                    <i class="fas fa-star"></i>
+                                </button>
+                            </form>
                             <form action="{{ route('admin.insights.destroy', $insight) }}" method="POST" class="d-inline"
                                 onsubmit="return confirm('Are you sure you want to delete this insight?')">
                                 @csrf
