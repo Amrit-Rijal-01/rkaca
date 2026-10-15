@@ -87,6 +87,10 @@ Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('
 Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () {
     // Admin Dashboard
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::get('/change-email', [AdminController::class, 'showChangeEmail'])->name('email.change');
+    Route::post('/change-email', [AdminController::class, 'changeEmail'])->name('email.update');
+    Route::get('/change-password', [AdminController::class, 'showChangePassword'])->name('password.change');
+    Route::post('/change-password', [AdminController::class, 'changePassword'])->name('password.update');
 
     // Admin CRUD Routes
     Route::resource('pages', PageAdminController::class)->names([

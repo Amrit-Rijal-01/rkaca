@@ -93,9 +93,12 @@ class AuthController extends Controller
                     : back()->withErrors(['email' => __($status)]);
     }
 
-    public function showResetPassword($token)
+    public function showResetPassword(Request $request, $token)
     {
-        return view('auth.reset-password', ['token' => $token]);
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
     }
 
     public function resetPassword(Request $request)
@@ -114,6 +117,8 @@ class AuthController extends Controller
                 ])->setRememberToken(Str::random(60));
 
                 $user->save();
+
+                event(new \Illuminate\Auth\Events\PasswordReset($user));
             }
         );
 

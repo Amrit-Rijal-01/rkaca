@@ -1556,6 +1556,7 @@
             }
         }
     </style>
+    @include('partials.whatsapp-button')
     @yield('scripts')
 </body>
 

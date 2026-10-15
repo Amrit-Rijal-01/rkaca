@@ -33,6 +33,8 @@
 
     @include('partials.footer')
 
+    @include('partials.whatsapp-button')
+
     @stack('scripts')
     @stack('scripts')
 </body>

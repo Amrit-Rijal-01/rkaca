@@ -14,7 +14,18 @@
                     @if ($footerSetting && $footerSetting->company_slogan)
                         <p class="company-slogan">{{ $footerSetting->company_slogan }}</p>
                     @endif
+                    <div style="margin-top: 1rem; margin-bottom: 0.5rem;">
+                        <a href="https://wa.me/9779860675996" target="_blank" rel="noopener noreferrer"
+                            style="display: inline-flex; align-items: center; gap: 8px; color: #25d366; text-decoration: none; font-size: 0.95rem; font-weight: 600; transition: opacity 0.2s ease;">
+                            <img src="{{ asset('images/whatsapp.svg') }}" alt="WhatsApp" style="width: 22px; height: 22px; vertical-align: middle;">
+                            <span>Chat on WhatsApp</span>
+                        </a>
+                    </div>
                     <div class="social-icons">
+                        <a href="https://wa.me/9779860675996" target="_blank" rel="noopener noreferrer" title="WhatsApp"
+                            aria-label="Chat on WhatsApp">
+                            <img src="{{ asset('images/whatsapp.svg') }}" alt="WhatsApp" style="width: 24px; height: 24px;">
+                        </a>
                         @if ($footerSetting && $footerSetting->social_links && is_array($footerSetting->social_links))
                             @if (!empty($footerSetting->social_links['linkedin']))
                                 <a href="{{ $footerSetting->social_links['linkedin'] }}" title="LinkedIn"
@@ -77,6 +88,7 @@
                         @else
                             <a href="/industries">Industries</a>
                             <a href="/about">About Us</a>
+                            <a href="https://wa.me/9779860675996" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                             <a href="/careers">Careers</a>
                             <a href="/contact">Contact Us</a>
                             <a href="/blog">Insights</a>

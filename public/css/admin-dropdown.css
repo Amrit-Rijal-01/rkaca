@@ -1,0 +1,146 @@
+/* ==========================================================================
+   Admin User Profile Dropdown Styles & Hover Effect
+   ========================================================================== */
+
+/* Prevent any navbar ancestor from clipping the dropdown menu */
+.navbar,
+.navbar .container-fluid,
+.navbar .navbar-collapse {
+    overflow: visible !important;
+}
+
+/* Always keep the user dropdown visible in the top-right on all screen sizes */
+@media (max-width: 991.98px) {
+    .navbar .navbar-collapse {
+        display: flex !important;
+        flex-basis: auto !important;
+    }
+
+    .navbar .navbar-toggler {
+        display: none !important;
+    }
+}
+
+/* User dropdown container */
+.user-dropdown {
+    position: relative !important;
+}
+
+/* User dropdown toggle link */
+.user-dropdown .nav-link.dropdown-toggle {
+    padding: 0.5rem 0.85rem !important;
+    border-radius: 0.5rem !important;
+    color: #f8fafc !important;
+    font-weight: 500 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    transition: all 0.2s ease !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+}
+
+.user-dropdown:hover .nav-link.dropdown-toggle,
+.user-dropdown.show .nav-link.dropdown-toggle {
+    background-color: rgba(255, 255, 255, 0.15) !important;
+    color: #ffffff !important;
+}
+
+/* Dropdown Menu - absolute positioning anchored to the right */
+.user-dropdown .dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    right: 0 !important;
+    left: auto !important;
+    margin-top: 2px !important;
+    min-width: 230px !important;
+    background-color: #ffffff !important;
+    background-clip: padding-box !important;
+    border: 1px solid rgba(0, 0, 0, 0.12) !important;
+    border-radius: 0.6rem !important;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25) !important;
+    padding: 0.5rem 0 !important;
+    z-index: 999999 !important;
+    list-style: none !important;
+}
+
+/* Show menu on hover or when .show class is present */
+.user-dropdown:hover > .dropdown-menu,
+.user-dropdown.show > .dropdown-menu,
+.user-dropdown > .dropdown-menu.show {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+/* Hide by default when not hovered or active */
+.user-dropdown:not(:hover):not(.show) > .dropdown-menu:not(.show) {
+    display: none !important;
+}
+
+/* Invisible bridge so moving cursor from toggle to menu does not lose hover */
+.user-dropdown::after {
+    content: '' !important;
+    position: absolute !important;
+    bottom: -10px !important;
+    left: 0 !important;
+    right: 0 !important;
+    height: 12px !important;
+    z-index: 99999 !important;
+}
+
+/* Dropdown items */
+.user-dropdown .dropdown-menu li {
+    list-style: none !important;
+}
+
+.user-dropdown .dropdown-item {
+    display: flex !important;
+    align-items: center !important;
+    width: 100% !important;
+    padding: 0.65rem 1.25rem !important;
+    clear: both !important;
+    font-weight: 500 !important;
+    font-size: 0.9rem !important;
+    color: #334155 !important;
+    text-align: inherit !important;
+    text-decoration: none !important;
+    white-space: nowrap !important;
+    background-color: transparent !important;
+    border: 0 !important;
+    transition: all 0.15s ease !important;
+    cursor: pointer !important;
+}
+
+.user-dropdown .dropdown-item i {
+    width: 22px !important;
+    font-size: 1rem !important;
+    margin-right: 0.6rem !important;
+    text-align: center !important;
+    opacity: 0.85;
+}
+
+.user-dropdown .dropdown-item:hover,
+.user-dropdown .dropdown-item:focus {
+    color: #0f172a !important;
+    background-color: #f1f5f9 !important;
+    padding-left: 1.45rem !important;
+}
+
+.user-dropdown .dropdown-item.text-danger {
+    color: #dc2626 !important;
+}
+
+.user-dropdown .dropdown-item.text-danger:hover,
+.user-dropdown .dropdown-item.text-danger:focus {
+    color: #b91c1c !important;
+    background-color: #fef2f2 !important;
+}
+
+.user-dropdown .dropdown-divider {
+    height: 0 !important;
+    margin: 0.4rem 0 !important;
+    overflow: hidden !important;
+    border-top: 1px solid #e2e8f0 !important;
+    opacity: 1 !important;
+}

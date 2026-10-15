@@ -76,6 +76,9 @@
                                     </span>
                                     <input id="password" class="form-control @error('password') is-invalid @enderror"
                                            type="password" name="password" required>
+                                    <button class="btn btn-outline-secondary toggle-password" type="button" data-target="#password" aria-label="Toggle password visibility">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
                                 </div>
                                 @error('password')
                                     <div class="invalid-feedback d-block">
@@ -110,5 +113,26 @@
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('.toggle-password').forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const target = document.querySelector(targetId);
+                const icon = this.querySelector('i');
+                
+                if (target) {
+                    if (target.type === 'password') {
+                        target.type = 'text';
+                        icon.classList.remove('fa-eye');
+                        icon.classList.add('fa-eye-slash');
+                    } else {
+                        target.type = 'password';
+                        icon.classList.remove('fa-eye-slash');
+                        icon.classList.add('fa-eye');
+                    }
+                }
+            });
+        });
+    </script>
 </body>
 </html>

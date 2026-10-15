@@ -25,7 +25,19 @@
                     Leading Chartered Accountancy firm providing comprehensive audit, tax, risk advisory, and business
                     consulting services to drive sustainable growth for businesses across Nepal.
                 </p>
+                <div class="mb-4">
+                    <a href="https://wa.me/9779860675996" target="_blank" rel="noopener noreferrer"
+                        class="inline-flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors duration-200 font-medium">
+                        <img src="{{ asset('images/whatsapp.svg') }}" alt="WhatsApp" class="w-5 h-5 inline-block">
+                        <span>Chat on WhatsApp</span>
+                    </a>
+                </div>
                 <div class="flex space-x-4">
+                    <a href="https://wa.me/9779860675996" target="_blank" rel="noopener noreferrer"
+                        class="text-audit-grey hover:text-fresh-teal transition-colors duration-200 flex items-center justify-center"
+                        title="WhatsApp">
+                        <img src="{{ asset('images/whatsapp.svg') }}" alt="WhatsApp" class="w-6 h-6">
+                    </a>
                     @if ($footerSetting && $footerSetting->social_links && is_array($footerSetting->social_links))
                         @if (isset($footerSetting->social_links['facebook']) && $footerSetting->social_links['facebook'])
                             <a href="{{ $footerSetting->social_links['facebook'] }}" target="_blank"
@@ -121,6 +133,13 @@
                         <li><a href="{{ route('about') }}"
                                 class="text-audit-grey hover:text-fresh-teal transition-colors duration-200">About
                                 Us</a></li>
+                        <li>
+                            <a href="https://wa.me/9779860675996" target="_blank" rel="noopener noreferrer"
+                                class="text-audit-grey hover:text-fresh-teal transition-colors duration-200 flex items-center gap-2">
+                                <img src="{{ asset('images/whatsapp.svg') }}" alt="WhatsApp" class="w-4 h-4 inline-block">
+                                WhatsApp
+                            </a>
+                        </li>
                     @endif
                 </ul>
             </div>

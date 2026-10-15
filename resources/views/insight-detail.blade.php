@@ -142,7 +142,7 @@
             /* Enhanced Back to top button */
             .back-to-top {
                 position: fixed;
-                bottom: 2rem;
+                bottom: 6rem;
                 right: 2rem;
                 width: 3.5rem;
                 height: 3.5rem;
@@ -280,7 +280,7 @@
                 }
 
                 .back-to-top {
-                    bottom: 1rem;
+                    bottom: 5.5rem;
                     right: 1rem;
                     width: 3rem;
                     height: 3rem;

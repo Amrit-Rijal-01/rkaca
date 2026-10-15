@@ -343,6 +343,8 @@
     </style>
     <!-- Summernote CSS -->
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-lite.min.css" rel="stylesheet">
+    <!-- Admin User Dropdown CSS -->
+    <link href="@versionedAsset('css/admin-dropdown.css')" rel="stylesheet">
 
     @stack('styles')
 </head>
@@ -366,21 +368,33 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav ms-auto">
-                    <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                    <li class="nav-item dropdown user-dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                             <i class="fas fa-user me-1"></i>{{ Auth::user()->name }}
                         </a>
-                        <ul class="dropdown-menu">
-                            <li><a class="dropdown-item" href="{{ route('home') }}" target="_blank">
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{{ route('admin.email.change') }}">
+                                    <i class="fas fa-envelope me-2"></i>Change Email
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('admin.password.change') }}">
+                                    <i class="fas fa-key me-2"></i>Change Password
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="{{ route('home') }}" target="_blank">
                                     <i class="fas fa-external-link-alt me-2"></i>View Site
-                                </a></li>
+                                </a>
+                            </li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
                             <li>
                                 <form method="POST" action="{{ route('logout') }}">
                                     @csrf
-                                    <button type="submit" class="dropdown-item">
+                                    <button type="submit" class="dropdown-item text-danger">
                                         <i class="fas fa-sign-out-alt me-2"></i>Logout
                                     </button>
                                 </form>
@@ -515,6 +529,35 @@
                     }
                 }
             });
+
+            // User profile dropdown hover effect for desktop
+            const userDropdown = document.querySelector('.user-dropdown');
+            if (userDropdown) {
+                const toggle = userDropdown.querySelector('[data-bs-toggle="dropdown"]');
+                let hoverTimeout;
+
+                function showMenu() {
+                    clearTimeout(hoverTimeout);
+                    if (window.innerWidth >= 992) {
+                        const bsDropdown = bootstrap.Dropdown.getOrCreateInstance(toggle);
+                        bsDropdown.show();
+                    }
+                }
+
+                function hideMenu() {
+                    if (window.innerWidth >= 992) {
+                        hoverTimeout = setTimeout(() => {
+                            const bsDropdown = bootstrap.Dropdown.getInstance(toggle);
+                            if (bsDropdown) {
+                                bsDropdown.hide();
+                            }
+                        }, 150);
+                    }
+                }
+
+                userDropdown.addEventListener('mouseenter', showMenu);
+                userDropdown.addEventListener('mouseleave', hideMenu);
+            }
         });
 
         // Delete confirmation
