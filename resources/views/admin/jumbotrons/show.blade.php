@@ -184,6 +184,9 @@
                 case 'blogs':
                     $pageUrl = route('blogs');
                     break;
+                case 'other':
+                    $pageUrl = route('other.index');
+                    break;
                 default:
                     $pageUrl = '#';
             }

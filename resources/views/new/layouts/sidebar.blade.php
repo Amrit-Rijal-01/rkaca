@@ -341,6 +341,17 @@
                     @endif
                 </span>
             </a>
+            @php
+                $otherNav = isset($navigationItems) ? $navigationItems->where('page_slug', 'other')->first() : null;
+            @endphp
+            <a href="{{ $otherNav ? route($otherNav->route_name) : route('other.index') }}" class="text-item"
+                data-tooltip="{{ $otherNav ? $otherNav->page_title : 'Other' }}"
+                data-image="{{ $otherNav?->preview_image_url }}"
+                data-description="{{ $otherNav ? $otherNav->description : 'Free downloads, tools and other resources from our team.' }}"
+                data-tags="{{ $otherNav ? $otherNav->tags : 'Downloads,Tools,Resources' }}"
+                data-services="{{ json_encode($otherNavItems) }}">
+                <span>{{ $otherNav ? $otherNav->page_title : 'Other' }}</span>
+            </a>
             @if (isset($navigationItems) && $navigationItems->where('page_slug', 'contact')->first())
                 @php $contactNav = $navigationItems->where('page_slug', 'contact')->first(); @endphp
                 <a href="{{ route($contactNav->route_name) }}" class="text-item"

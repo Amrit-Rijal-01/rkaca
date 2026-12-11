@@ -26,6 +26,23 @@
             </a>
         </li>
 
+        @if (auth()->user()?->isAdmin())
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('admin.html-pages.*') ? 'active' : '' }}"
+                    href="{{ route('admin.html-pages.index') }}">
+                    <i class="fas fa-file-code"></i>
+                    <span>HTML Pages</span>
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {{ request()->routeIs('admin.downloads.*') ? 'active' : '' }}"
+                    href="{{ route('admin.downloads.index') }}">
+                    <i class="fas fa-download"></i>
+                    <span>Downloads</span>
+                </a>
+            </li>
+        @endif
+
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('admin.about.*') ? 'active' : '' }}"
                 href="{{ route('admin.about.index') }}">

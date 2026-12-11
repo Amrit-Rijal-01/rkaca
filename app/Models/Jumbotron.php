@@ -109,6 +109,7 @@ class Jumbotron extends Model
             'offices' => 'Our Offices',
             'events' => 'Events',
             'blogs' => 'Blog Articles',
+            'other' => 'Other',
         ];
     }
 

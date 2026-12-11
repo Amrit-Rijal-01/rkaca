@@ -8,9 +8,11 @@ use App\Http\Controllers\Admin\CareerAdminController;
 use App\Http\Controllers\Admin\CategoryAdminController;
 use App\Http\Controllers\Admin\ContactAdminController;
 use App\Http\Controllers\Admin\ContactInformationAdminController;
+use App\Http\Controllers\Admin\DownloadAdminController;
 use App\Http\Controllers\Admin\EventAdminController;
 use App\Http\Controllers\Admin\FooterSettingAdminController;
 use App\Http\Controllers\Admin\HomeSettingAdminController;
+use App\Http\Controllers\Admin\HtmlPageAdminController;
 use App\Http\Controllers\Admin\IndustryAdminController;
 use App\Http\Controllers\Admin\IndustryExpertiseAdminController;
 use App\Http\Controllers\Admin\InsightAdminController;
@@ -32,8 +34,10 @@ use App\Http\Controllers\Front\AboutController as FrontAboutController;
 use App\Http\Controllers\Front\BlogController as FrontBlogController;
 use App\Http\Controllers\Front\CareerController as FrontCareerController;
 use App\Http\Controllers\Front\ContactController as FrontContactController;
+use App\Http\Controllers\Front\DownloadController as FrontDownloadController;
 use App\Http\Controllers\Front\EventController as FrontEventController;
 use App\Http\Controllers\Front\HomeController as FrontHomeController;
+use App\Http\Controllers\Front\HtmlPageController as FrontHtmlPageController;
 use App\Http\Controllers\Front\IndustryController as FrontIndustryController;
 use App\Http\Controllers\Front\InsightsController as FrontInsightsController;
 use App\Http\Controllers\Front\OfficeController as FrontOfficeController;
@@ -91,6 +95,14 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
     Route::post('/change-email', [AdminController::class, 'changeEmail'])->name('email.update');
     Route::get('/change-password', [AdminController::class, 'showChangePassword'])->name('password.change');
     Route::post('/change-password', [AdminController::class, 'changePassword'])->name('password.update');
+
+    // Uploaded HTML pages and downloads (admins only)
+    Route::middleware('admin')->group(function () {
+        Route::resource('html-pages', HtmlPageAdminController::class)->except('show');
+        Route::post('html-pages/{htmlPage}/toggle-status', [HtmlPageAdminController::class, 'toggleStatus'])->name('html-pages.toggle-status');
+        Route::resource('downloads', DownloadAdminController::class)->except('show');
+        Route::post('downloads/{download}/toggle-status', [DownloadAdminController::class, 'toggleStatus'])->name('downloads.toggle-status');
+    });
 
     // Admin CRUD Routes
     Route::resource('pages', PageAdminController::class)->names([
@@ -412,6 +424,13 @@ Route::post('/newsletter/unsubscribe', [App\Http\Controllers\NewsletterControlle
 Route::get('/consultation', function () {
     return view('new.consultation');
 })->name('consultation');
+
+// "Other" hub and downloads
+Route::get('/other', [FrontDownloadController::class, 'index'])->name('other.index');
+Route::get('/other/downloads/{slug}', [FrontDownloadController::class, 'show'])->name('other.download');
+
+// Uploaded HTML pages
+Route::get('/other/{slug}', [FrontHtmlPageController::class, 'show'])->name('other.show');
 
 // Dynamic page routes (should be last)
 
