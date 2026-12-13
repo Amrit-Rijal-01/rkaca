@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Download;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -89,6 +90,8 @@ class DownloadAdminController extends Controller
 
     private function validated(Request $request): array
     {
+        $this->rejectOversizedUploads($request);
+
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string|max:2000',
@@ -110,6 +113,32 @@ class DownloadAdminController extends Controller
         $data['body'] = empty($data['body']) ? null : Purifier::clean($data['body'], self::PURIFIER_CONFIG);
 
         return $data;
+    }
+
+    /**
+     * A file above upload_max_filesize arrives with an error code instead of a path, so the
+     * "file" rule fails with "must be a file". Catch it first and say what actually went wrong.
+     */
+    private function rejectOversizedUploads(Request $request): void
+    {
+        $limit = UploadedFile::getMaxFilesize();
+
+        foreach ($request->file('files', []) as $i => $row) {
+            $file = is_array($row) ? ($row['file'] ?? null) : null;
+
+            if (! $file instanceof UploadedFile) {
+                continue;
+            }
+
+            if (in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                throw ValidationException::withMessages([
+                    "files.{$i}.file" => sprintf(
+                        'This file is bigger than the server allows. The maximum size per file is %s MB — compress it or upload a smaller one.',
+                        rtrim(rtrim(number_format($limit / 1048576, 1, '.', ''), '0'), '.')
+                    ),
+                ]);
+            }
+        }
     }
 
     /**

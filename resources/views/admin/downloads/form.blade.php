@@ -5,7 +5,25 @@
         'label' => $file['label'],
         'note' => $file['note'],
     ])->values()->all()) ?: [[]];
-    $maxMb = round(min(10 * 1048576, \Illuminate\Http\UploadedFile::getMaxFilesize()) / 1048576, 1);
+
+    // The real ceiling is the smaller of our own 10 MB cap and what PHP accepts for one file.
+    $maxFileBytes = (int) min(10 * 1048576, \Illuminate\Http\UploadedFile::getMaxFilesize());
+    $maxMb = round($maxFileBytes / 1048576, 1);
+
+    // post_max_size covers the whole multipart request: every file plus the text fields.
+    $maxPostBytes = (static function (): int {
+        $raw = trim((string) ini_get('post_max_size'));
+        if ($raw === '' || $raw === '0') {
+            return 0; // 0 means unlimited
+        }
+        $value = (float) $raw;
+        return (int) match (strtolower(substr($raw, -1))) {
+            'g' => $value * 1073741824,
+            'm' => $value * 1048576,
+            'k' => $value * 1024,
+            default => $value,
+        };
+    })();
 @endphp
 
 <div class="card shadow">
@@ -42,6 +60,7 @@
                     Excel, CSV, PDF, Word, PowerPoint or ZIP, max {{ $maxMb }} MB per file
                     (server limit for the whole form: {{ ini_get('post_max_size') }}).
                     The first file gets the highlighted button.
+                    Images pasted into Content count toward the whole-form limit.
                 </div>
 
                 <div id="file-rows">
@@ -106,6 +125,44 @@
 
             $('#file-rows').on('click', '.remove-file', function() {
                 $(this).closest('.file-row').remove();
+            });
+
+            // Stop oversized picks before they hit the server, where PHP would drop the whole
+            // request and the real fields would come back as "required" errors.
+            const maxFileBytes = {{ $maxFileBytes }};
+            const maxPostBytes = {{ $maxPostBytes }};
+            const megabytes = (bytes) => (bytes / 1048576).toFixed(1);
+
+            $('#file-rows').closest('form').on('submit', function(e) {
+                let total = 0;
+                let tooBig = null;
+
+                $('#file-rows input[type=file]').each(function() {
+                    const file = this.files && this.files[0];
+                    if (!file) {
+                        return;
+                    }
+                    if (file.size > maxFileBytes) {
+                        tooBig = file;
+                        return false;
+                    }
+                    total += file.size;
+                });
+
+                if (tooBig) {
+                    e.preventDefault();
+                    alert('"' + tooBig.name + '" is ' + megabytes(tooBig.size) +
+                        ' MB. The maximum size per file is {{ $maxMb }} MB.');
+                    return;
+                }
+
+                // Leave a little room for the text fields and multipart overhead.
+                if (maxPostBytes > 0 && total > maxPostBytes * 0.95) {
+                    e.preventDefault();
+                    alert('The selected files add up to ' + megabytes(total) +
+                        ' MB, which is over the server limit for the whole form ({{ ini_get('post_max_size') }}).' +
+                        ' Remove a file or compress them first.');
+                }
             });
         });
     </script>
