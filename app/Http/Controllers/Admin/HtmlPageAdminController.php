@@ -28,14 +28,19 @@ class HtmlPageAdminController extends Controller
     {
         $request->validate([
             'title' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:500',
             'file' => 'required|file|extensions:html,htm|max:2048',
         ]);
 
         $file = $request->file('file');
         $title = $request->input('title') ?: $this->titleFromFile($file);
 
+        // Falls back to the page's own <meta name="description"> so cards are not left blank.
+        $description = $request->input('description') ?: $this->descriptionFromFile($file);
+
         HtmlPage::create([
             'title' => $title,
+            'description' => $description ?: null,
             'slug' => $this->uniqueSlug($title),
             'file_path' => $file->storeAs('other-pages', Str::uuid().'.html', 'public'),
         ]);
@@ -53,11 +58,15 @@ class HtmlPageAdminController extends Controller
     {
         $request->validate([
             'title' => 'nullable|string|max:255',
+            'description' => 'nullable|string|max:500',
             'file' => 'nullable|file|extensions:html,htm|max:2048',
         ]);
 
         $title = $request->input('title') ?: $htmlPage->title;
-        $data = ['title' => $title];
+        $data = [
+            'title' => $title,
+            'description' => $request->input('description') ?: null,
+        ];
 
         // Keep the URL unless the title actually changes
         if ($title !== $htmlPage->title) {
@@ -103,6 +112,25 @@ class HtmlPageAdminController extends Controller
             ?: pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME);
 
         return mb_substr($title, 0, 255);
+    }
+
+    /**
+     * Use the uploaded page's <meta name="description"> as the card teaser when the
+     * admin leaves the field empty, so listing cards still have some text.
+     */
+    private function descriptionFromFile(UploadedFile $file): ?string
+    {
+        foreach (HtmlPage::parseHtml($file->get())->getElementsByTagName('meta') as $meta) {
+            if (strtolower($meta->getAttribute('name')) !== 'description') {
+                continue;
+            }
+
+            $text = Str::squish($meta->getAttribute('content'));
+
+            return $text === '' ? null : mb_substr($text, 0, 500);
+        }
+
+        return null;
     }
 
     private function uniqueSlug(string $title, ?HtmlPage $ignore = null): string

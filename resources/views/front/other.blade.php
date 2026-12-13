@@ -1,7 +1,7 @@
 @extends('new.layouts.sidebar')
 
 @push('seo')
-    {!! \App\Helpers\SeoHelper::meta('Other', 'Free downloads, tools and other resources.') !!}
+    {!! \App\Helpers\SeoHelper::meta('Resources', 'Free downloads, tools and other resources.') !!}
 @endpush
 
 @section('styles')
@@ -48,7 +48,7 @@
 
         <main class="other-page">
             @unless ($jumbotron)
-                <h1>Other</h1>
+                <h1>Resources</h1>
             @endunless
 
             @if ($downloads->isNotEmpty())
@@ -84,6 +84,9 @@
                             <div class="col-md-6 col-lg-4">
                                 <article class="other-card">
                                     <h3>{{ $htmlPage->title }}</h3>
+                                    @if (filled($htmlPage->description))
+                                        <p>{{ $htmlPage->description }}</p>
+                                    @endif
                                     <a class="other-more" href="{{ route('other.show', $htmlPage->slug) }}">
                                         Open <i class="fas fa-arrow-right" aria-hidden="true"></i>
                                     </a>

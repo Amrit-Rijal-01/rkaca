@@ -10,6 +10,7 @@ class HtmlPage extends Model
 {
     protected $fillable = [
         'title',
+        'description',
         'slug',
         'file_path',
         'is_active',
