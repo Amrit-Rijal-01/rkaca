@@ -6,24 +6,11 @@
         'note' => $file['note'],
     ])->values()->all()) ?: [[]];
 
-    // The real ceiling is the smaller of our own 10 MB cap and what PHP accepts for one file.
-    $maxFileBytes = (int) min(10 * 1048576, \Illuminate\Http\UploadedFile::getMaxFilesize());
-    $maxMb = round($maxFileBytes / 1048576, 1);
-
-    // post_max_size covers the whole multipart request: every file plus the text fields.
-    $maxPostBytes = (static function (): int {
-        $raw = trim((string) ini_get('post_max_size'));
-        if ($raw === '' || $raw === '0') {
-            return 0; // 0 means unlimited
-        }
-        $value = (float) $raw;
-        return (int) match (strtolower(substr($raw, -1))) {
-            'g' => $value * 1073741824,
-            'm' => $value * 1048576,
-            'k' => $value * 1024,
-            default => $value,
-        };
-    })();
+    // Limits come from the same helper the controller validates with, so the hint can't drift.
+    $maxFileBytes = \App\Helpers\UploadHelper::maxFileBytes();
+    $maxFileLabel = \App\Helpers\UploadHelper::maxFileLabel();
+    $maxPostLabel = \App\Helpers\UploadHelper::maxPostLabel();
+    $maxPostBytes = \App\Helpers\UploadHelper::maxPostBytes();
 @endphp
 
 <div class="card shadow">
@@ -57,8 +44,8 @@
             <fieldset class="mb-3">
                 <legend class="form-label fs-6">Files *</legend>
                 <div class="form-text mb-2">
-                    Excel, CSV, PDF, Word, PowerPoint or ZIP, max {{ $maxMb }} MB per file
-                    (server limit for the whole form: {{ ini_get('post_max_size') }}).
+                    Excel, CSV, PDF, Word, PowerPoint or ZIP, max {{ $maxFileLabel }} per file
+                    (server limit for the whole form: {{ $maxPostLabel }}).
                     The first file gets the highlighted button.
                     Images pasted into Content count toward the whole-form limit.
                 </div>
@@ -152,7 +139,7 @@
                 if (tooBig) {
                     e.preventDefault();
                     alert('"' + tooBig.name + '" is ' + megabytes(tooBig.size) +
-                        ' MB. The maximum size per file is {{ $maxMb }} MB.');
+                        ' MB. The maximum size per file is {{ $maxFileLabel }}.');
                     return;
                 }
 
@@ -160,7 +147,7 @@
                 if (maxPostBytes > 0 && total > maxPostBytes * 0.95) {
                     e.preventDefault();
                     alert('The selected files add up to ' + megabytes(total) +
-                        ' MB, which is over the server limit for the whole form ({{ ini_get('post_max_size') }}).' +
+                        ' MB, which is over the server limit for the whole form ({{ $maxPostLabel }}).' +
                         ' Remove a file or compress them first.');
                 }
             });

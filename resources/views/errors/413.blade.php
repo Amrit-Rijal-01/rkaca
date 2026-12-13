@@ -1,6 +1,7 @@
+@use('App\Helpers\UploadHelper')
 @php
-    $postMax = ini_get('post_max_size') ?: '8M';
-    $uploadMax = ini_get('upload_max_filesize') ?: '2M';
+    $postMax = UploadHelper::maxPostLabel();
+    $uploadMax = UploadHelper::maxFileLabel();
     $backLink = url()->previous() !== url()->current() ? url()->previous() : url('/');
 @endphp
 <!DOCTYPE html>

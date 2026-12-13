@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Helpers\FormatHelper;
+use App\Helpers\UploadHelper;
 use App\Http\Controllers\Controller;
 use App\Models\Download;
 use Illuminate\Http\Request;
@@ -92,17 +94,21 @@ class DownloadAdminController extends Controller
     {
         $this->rejectOversizedUploads($request);
 
+        $maxKb = UploadHelper::maxFileKb();
+
         $data = $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string|max:2000',
             'body' => 'nullable|string',
             'files' => 'required|array|min:1',
             'files.*.existing' => 'nullable|string',
-            'files.*.file' => 'required_without:files.*.existing|file|extensions:xlsx,xls,csv,pdf,doc,docx,ppt,pptx,zip|max:10240',
+            'files.*.file' => "required_without:files.*.existing|file|extensions:xlsx,xls,csv,pdf,doc,docx,ppt,pptx,zip|max:{$maxKb}",
             'files.*.label' => 'required|string|max:255',
             'files.*.note' => 'nullable|string|max:255',
         ], [
             'files.required' => 'Add at least one file.',
+            'files.*.file.max' => 'This file is bigger than the server allows. The maximum size per file is '
+                .UploadHelper::maxFileLabel().' — compress it or upload a smaller one.',
         ], [
             'description' => 'brief',
             'files.*.file' => 'file',
@@ -121,7 +127,7 @@ class DownloadAdminController extends Controller
      */
     private function rejectOversizedUploads(Request $request): void
     {
-        $limit = UploadedFile::getMaxFilesize();
+        $limit = UploadHelper::maxFileBytes();
 
         foreach ($request->file('files', []) as $i => $row) {
             $file = is_array($row) ? ($row['file'] ?? null) : null;
@@ -133,8 +139,8 @@ class DownloadAdminController extends Controller
             if (in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
                 throw ValidationException::withMessages([
                     "files.{$i}.file" => sprintf(
-                        'This file is bigger than the server allows. The maximum size per file is %s MB — compress it or upload a smaller one.',
-                        rtrim(rtrim(number_format($limit / 1048576, 1, '.', ''), '0'), '.')
+                        'This file is bigger than the server allows. The maximum size per file is %s — compress it or upload a smaller one.',
+                        FormatHelper::megabytes($limit)
                     ),
                 ]);
             }
