@@ -52,22 +52,36 @@
                                     @enderror
                                 </div>
 
-                                 <div class="mb-3">
-                                     <label for="content" class="form-label">PDF Document</label>
-                                     @if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf'))
-                                         <div class="mb-2">
-                                             <a href="{{ asset('storage/' . $insight->content) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
-                                                 <i class="fas fa-file-pdf text-danger me-1"></i>View Current PDF
-                                             </a>
-                                         </div>
-                                     @endif
-                                     <input type="file" class="form-control @error('content') is-invalid @enderror"
-                                         id="content" name="content" accept="application/pdf">
-                                     @error('content')
-                                         <div class="invalid-feedback">{{ $message }}</div>
-                                     @enderror
-                                     <div class="form-text">Upload a new PDF to replace the current one. Max size: 2MB.</div>
-                                 </div>
+                                <div class="mb-3">
+                                    <label for="content" class="form-label">Detailed Content (Summernote)</label>
+                                    <textarea class="form-control @error('content') is-invalid @enderror" id="content" name="content">{{ old('content', $insight->content) }}</textarea>
+                                    @error('content')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="pdf_file" class="form-label">PDF Document</label>
+                                    @if ($insight->pdf_file)
+                                        <div class="mb-2 d-flex align-items-center gap-3 flex-wrap">
+                                            <a href="{{ asset('storage/' . $insight->pdf_file) }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                                                <i class="fas fa-file-pdf text-danger me-1"></i>View Current PDF
+                                            </a>
+                                            <div class="form-check mb-0">
+                                                <input class="form-check-input" type="checkbox" id="remove_pdf" name="remove_pdf" value="1" {{ old('remove_pdf') ? 'checked' : '' }}>
+                                                <label class="form-check-label text-danger" for="remove_pdf">
+                                                    Remove current PDF
+                                                </label>
+                                            </div>
+                                        </div>
+                                    @endif
+                                    <input type="file" class="form-control @error('pdf_file') is-invalid @enderror"
+                                        id="pdf_file" name="pdf_file" accept="application/pdf">
+                                    @error('pdf_file')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Optional PDF document shown after the detailed content. Upload a new PDF to replace the current one. Max size: 2MB.</div>
+                                </div>
 
                                 <div class="mb-3">
                                     <label for="key_takeaways" class="form-label">Key Takeaways</label>
@@ -299,6 +313,24 @@
                 .replace(/-+/g, '-')
                 .trim('-');
             document.getElementById('slug').value = slug;
+        });
+
+        $(document).ready(function() {
+            $('#content').summernote({
+                placeholder: 'Write insight details here...',
+                tabsize: 2,
+                height: 350,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'underline', 'clear']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'picture', 'video']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ]
+            });
+            $('.note-image-input').removeAttr('name');
         });
     </script>
 @endpush

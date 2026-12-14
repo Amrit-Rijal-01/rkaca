@@ -1,7 +1,15 @@
 @extends('new.layouts.sidebar')
 
 @push('seo')
-    {!! \App\Helpers\SeoHelper::meta($page->title) !!}
+    {!! \App\Helpers\SeoHelper::meta(
+        $page->meta_title ?: $page->title,
+        $page->meta_description ?: ($page->description ?? ''),
+        $page->meta_keywords ?? '',
+        $page->og_image_url,
+        route('other.show', $page->slug),
+        $page->no_index ? 'noindex, nofollow' : null,
+    ) !!}
+    <script type="application/ld+json">{!! $jsonLd !!}</script>
 @endpush
 
 @section('content')
@@ -19,6 +27,6 @@
     </script>
 
     {{-- An iframe keeps the file's CSS and the site's CSS from affecting each other --}}
-    <iframe src="{{ asset('storage/'.$page->file_path) }}" title="{{ $page->title }}" onload="setupHtmlPage(this)"
+    <iframe src="{{ route('other.frame', $page->slug) }}" title="{{ $page->title }}" onload="setupHtmlPage(this)"
         style="display: block; width: 100%; height: 80vh; border: 0;"></iframe>
 @endsection

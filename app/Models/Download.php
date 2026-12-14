@@ -2,29 +2,44 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Cache;
 
 class Download extends Model
 {
     protected $fillable = [
+        'download_category_id',
         'title',
         'slug',
         'description',
         'body',
         'files',
         'is_active',
+        'sort_order',
     ];
 
     protected $casts = [
         'files' => 'array',
         'is_active' => 'boolean',
+        'sort_order' => 'integer',
     ];
 
     protected static function booted(): void
     {
         static::saved(fn () => Cache::forget('sidebar_other_nav'));
         static::deleted(fn () => Cache::forget('sidebar_other_nav'));
+    }
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(DownloadCategory::class, 'download_category_id');
+    }
+
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query->orderBy('sort_order')->orderByDesc('created_at')->orderByDesc('id');
     }
 
     /**

@@ -43,6 +43,7 @@ use App\Http\Controllers\Front\InsightsController as FrontInsightsController;
 use App\Http\Controllers\Front\OfficeController as FrontOfficeController;
 use App\Http\Controllers\Front\SearchController as FrontSearchController;
 use App\Http\Controllers\Front\ServiceController as FrontServiceController;
+use App\Http\Controllers\Front\SitemapController as FrontSitemapController;
 use App\Http\Controllers\Front\TeamController as FrontTeamController;
 use App\Http\Controllers\IndustryController;
 use App\Http\Controllers\JobApplicationController;
@@ -98,10 +99,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth'])->group(function () 
 
     // Uploaded HTML pages and downloads (admins only)
     Route::middleware('admin')->group(function () {
+        Route::post('html-pages/reorder', [HtmlPageAdminController::class, 'reorder'])->name('html-pages.reorder');
         Route::resource('html-pages', HtmlPageAdminController::class)->except('show');
         Route::post('html-pages/{htmlPage}/toggle-status', [HtmlPageAdminController::class, 'toggleStatus'])->name('html-pages.toggle-status');
+        Route::post('html-page-categories', [HtmlPageAdminController::class, 'storeCategory'])->name('html-pages.categories.store');
+        Route::put('html-page-categories/{category}', [HtmlPageAdminController::class, 'updateCategory'])->name('html-pages.categories.update');
+        Route::delete('html-page-categories/{category}', [HtmlPageAdminController::class, 'destroyCategory'])->name('html-pages.categories.destroy');
+        Route::post('downloads/reorder', [DownloadAdminController::class, 'reorder'])->name('downloads.reorder');
         Route::resource('downloads', DownloadAdminController::class)->except('show');
         Route::post('downloads/{download}/toggle-status', [DownloadAdminController::class, 'toggleStatus'])->name('downloads.toggle-status');
+        Route::post('download-categories', [DownloadAdminController::class, 'storeCategory'])->name('downloads.categories.store');
+        Route::put('download-categories/{category}', [DownloadAdminController::class, 'updateCategory'])->name('downloads.categories.update');
+        Route::delete('download-categories/{category}', [DownloadAdminController::class, 'destroyCategory'])->name('downloads.categories.destroy');
     });
 
     // Admin CRUD Routes
@@ -430,7 +439,12 @@ Route::get('/other', [FrontDownloadController::class, 'index'])->name('other.ind
 Route::get('/other/downloads/{slug}', [FrontDownloadController::class, 'show'])->name('other.download');
 
 // Uploaded HTML pages
+Route::get('/other-pages/{slug}/frame', [FrontHtmlPageController::class, 'frame'])->name('other.frame');
 Route::get('/other/{slug}', [FrontHtmlPageController::class, 'show'])->name('other.show');
+
+// SEO routes
+Route::get('/sitemap.xml', [FrontSitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [FrontSitemapController::class, 'robots'])->name('robots');
 
 // Dynamic page routes (should be last)
 

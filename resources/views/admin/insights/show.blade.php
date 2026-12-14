@@ -40,23 +40,34 @@
                             <p class="lead">{{ $insight->summary ?? 'No summary provided.' }}</p>
                         </div>
 
-                        <div class="mb-4">
-                            <h6 class="text-muted mb-2">Full Content</h6>
-                            @if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf'))
+                        @if ($insight->content)
+                            <div class="mb-4">
+                                <h6 class="text-muted mb-2">Detailed Content</h6>
+                                <div class="border rounded p-3 note-editable" style="background-color: #f8f9fa;">
+                                    {!! $insight->content !!}
+                                </div>
+                            </div>
+                        @endif
+
+                        @if ($insight->pdf_file)
+                            <div class="mb-4">
+                                <h6 class="text-muted mb-2">PDF Document</h6>
                                 <div class="mb-3" style="height: 85vh; min-height: 500px; border: 1px solid #dee2e6; border-radius: 0.375rem; overflow: hidden; background: #fff;">
-                                    <iframe src="{{ asset('storage/' . $insight->content) }}" width="100%" height="100%" style="border: none;"></iframe>
+                                    <iframe src="{{ asset('storage/' . $insight->pdf_file) }}" width="100%" height="100%" style="border: none;"></iframe>
                                 </div>
                                 <div class="text-center mt-2">
-                                    <a href="{{ asset('storage/' . $insight->content) }}" target="_blank" class="btn btn-outline-primary">
+                                    <a href="{{ asset('storage/' . $insight->pdf_file) }}" target="_blank" class="btn btn-outline-primary">
                                         <i class="fas fa-file-download me-2"></i>Download PDF Document
                                     </a>
                                 </div>
-                            @else
-                                <div class="border rounded p-3" style="background-color: #f8f9fa;">
-                                    {!! nl2br(e($insight->content)) !!}
-                                </div>
-                            @endif
-                        </div>
+                            </div>
+                        @endif
+
+                        @if (! $insight->content && ! $insight->pdf_file)
+                            <div class="mb-4">
+                                <p class="text-muted fst-italic">No content or PDF provided.</p>
+                            </div>
+                        @endif
 
                         @if($insight->key_takeaways)
                             <div class="mb-4">

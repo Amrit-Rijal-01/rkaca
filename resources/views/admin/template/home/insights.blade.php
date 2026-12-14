@@ -48,7 +48,7 @@
                                 </a>
                             </h3>
                             <p class="text-white/90 text-base leading-relaxed">
-                                {{ \Illuminate\Support\Str::limit($insight->excerpt ?: strip_tags($insight->content), 120) }}
+                                {{ \Illuminate\Support\Str::limit($insight->excerpt ?: strip_tags($insight->content ?? ''), 120) }}
                             </p>
                         </div>
                     </article>

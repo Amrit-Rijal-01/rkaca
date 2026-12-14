@@ -7,6 +7,8 @@
 @section('styles')
     <style>
         .dl-page { max-width: 860px; margin: 0 auto; padding: 3rem 1.5rem 4rem; overflow-wrap: break-word; }
+        .dl-category { display: inline-block; margin-bottom: 0.75rem; padding: 0.3rem 0.85rem; border-radius: 999px; background: rgba(0, 144, 212, 0.12); color: var(--primary); font-size: 0.85rem; font-weight: 600; text-decoration: none; }
+        .dl-category:hover { background: rgba(0, 144, 212, 0.2); color: var(--primary); }
         .rka-scope .dl-page h1 { color: var(--primary); font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; line-height: 1.2; margin-bottom: 1.25rem; }
         .dl-brief { max-width: 680px; color: var(--gray); font-size: 1.125rem; line-height: 1.75; white-space: pre-line; margin-bottom: 2rem; }
 
@@ -47,6 +49,11 @@
     {{-- The theme's page background is navy; this page uses dark text --}}
     <div class="rka-scope" style="background: #fff;">
         <main class="dl-page">
+            @if ($download->category)
+                <a class="dl-category" href="{{ route('other.index', ['category' => $download->category->slug]) }}">
+                    {{ $download->category->name }}
+                </a>
+            @endif
             <h1>{{ $download->title }}</h1>
             <p class="dl-brief">{{ $download->description }}</p>
 

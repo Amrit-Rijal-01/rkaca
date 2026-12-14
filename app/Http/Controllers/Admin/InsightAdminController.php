@@ -10,9 +10,21 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Mews\Purifier\Facades\Purifier;
 
 class InsightAdminController extends Controller
 {
+    private const PURIFIER_CONFIG = [
+        'HTML.Doctype' => 'HTML 4.01 Transitional',
+        'HTML.Allowed' => 'h1[style],h2[style],h3[style],h4[style],h5[style],h6[style],p[style],div[style],span[style],font[color],br,hr,b,strong,i,em,u,s,strike,sub,sup,blockquote[style],pre,code,ul[style],ol[style],li[style],a[href|title|target],img[src|alt|width|height|style],table[class|style],thead,tbody,tr,th[colspan|rowspan|style],td[colspan|rowspan|style],iframe[src|width|height|frameborder|allowfullscreen|class]',
+        'CSS.AllowedProperties' => 'font-size,font-weight,font-style,font-family,text-decoration,text-align,color,background-color,width,height,float,margin-left,padding-left',
+        'Attr.AllowedFrameTargets' => ['_blank'],
+        'Attr.DefaultImageAlt' => '',
+        'URI.AllowedSchemes' => ['http' => true, 'https' => true, 'mailto' => true, 'tel' => true, 'data' => true],
+        'HTML.SafeIframe' => true,
+        'URI.SafeIframeRegexp' => '%^(https?:)?//((www\.)?youtube(-nocookie)?\.com/embed/|player\.vimeo\.com/video/)%',
+    ];
+
     public function index()
     {
         $insights = Insight::with('insightCategory')
@@ -49,7 +61,8 @@ class InsightAdminController extends Controller
             'title' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:insights',
             'excerpt' => 'nullable|string|max:500',
-            'content' => 'required|file|mimes:pdf|max:2048',
+            'content' => 'nullable|string',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:2048',
             'category_slug' => 'nullable|string|exists:insight_categories,slug',
             'type' => 'nullable|string|in:article,whitepaper,report,infographic,video,podcast,webinar',
             'author' => 'nullable|string|max:255',
@@ -84,9 +97,14 @@ class InsightAdminController extends Controller
             $data['sort_order'] = Insight::max('sort_order') + 1;
         }
 
-        // Handle content (PDF) upload
-        if ($request->hasFile('content')) {
-            $data['content'] = $request->file('content')->store('insights/pdfs', 'public');
+        // Sanitize Summernote HTML content
+        $data['content'] = $this->sanitizeContent($request->input('content'));
+
+        // Handle optional PDF upload
+        if ($request->hasFile('pdf_file')) {
+            $data['pdf_file'] = $request->file('pdf_file')->store('insights/pdfs', 'public');
+        } else {
+            unset($data['pdf_file']);
         }
 
         // Handle file upload
@@ -123,7 +141,8 @@ class InsightAdminController extends Controller
             'title' => 'required|string|max:255',
             'slug' => 'nullable|string|max:255|unique:insights,slug,'.$insight->id,
             'excerpt' => 'nullable|string|max:500',
-            'content' => 'nullable|file|mimes:pdf|max:2048',
+            'content' => 'nullable|string',
+            'pdf_file' => 'nullable|file|mimes:pdf|max:2048',
             'category_slug' => 'nullable|string|exists:insight_categories,slug',
             'type' => 'nullable|string|in:article,whitepaper,report,infographic,video,podcast,webinar',
             'author' => 'nullable|string|max:255',
@@ -150,14 +169,22 @@ class InsightAdminController extends Controller
                 ->with('error', 'Homepage slots are full ('.Insight::HOMEPAGE_LIMIT.'/'.Insight::HOMEPAGE_LIMIT.'). Unfeature an insight currently shown on the homepage first.');
         }
 
-        // Handle content (PDF) upload
-        if ($request->hasFile('content')) {
-            if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf')) {
-                Storage::disk('public')->delete($insight->content);
+        // Sanitize Summernote HTML content
+        $data['content'] = $this->sanitizeContent($request->input('content'));
+
+        // Handle optional PDF upload / removal
+        if ($request->hasFile('pdf_file')) {
+            if ($insight->pdf_file) {
+                Storage::disk('public')->delete($insight->pdf_file);
             }
-            $data['content'] = $request->file('content')->store('insights/pdfs', 'public');
+            $data['pdf_file'] = $request->file('pdf_file')->store('insights/pdfs', 'public');
+        } elseif ($request->boolean('remove_pdf')) {
+            if ($insight->pdf_file) {
+                Storage::disk('public')->delete($insight->pdf_file);
+            }
+            $data['pdf_file'] = null;
         } else {
-            $data['content'] = $insight->content;
+            unset($data['pdf_file']);
         }
 
         // Handle file upload
@@ -184,8 +211,8 @@ class InsightAdminController extends Controller
         }
 
         // Delete associated PDF if exists
-        if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf')) {
-            Storage::disk('public')->delete($insight->content);
+        if ($insight->pdf_file) {
+            Storage::disk('public')->delete($insight->pdf_file);
         }
 
         $insight->delete();
@@ -339,5 +366,19 @@ class InsightAdminController extends Controller
                 return $category;
             });
         Helper::putCache('insights.categories', view('admin.template.insights.categories', compact('categories'))->render());
+    }
+
+    private function sanitizeContent(?string $html): ?string
+    {
+        if ($html === null || $html === '') {
+            return null;
+        }
+
+        $clean = Purifier::clean($html, self::PURIFIER_CONFIG);
+        $text = strip_tags($clean, '<img><iframe>');
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = str_replace("\u{00A0}", '', $text);
+
+        return trim($text) === '' ? null : $clean;
     }
 }

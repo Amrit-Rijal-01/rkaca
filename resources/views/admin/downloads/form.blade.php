@@ -31,6 +31,37 @@
                 @enderror
             </div>
 
+            <div class="row g-3 mb-3">
+                <div class="col-md-8">
+                    <label for="download_category_id" class="form-label">Category</label>
+                    <select class="form-select @error('download_category_id') is-invalid @enderror"
+                        id="download_category_id" name="download_category_id">
+                        <option value="">Uncategorized</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected((string) old('download_category_id', $download?->download_category_id) === (string) $category->id)>
+                                {{ $category->name }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @if ($categories->isEmpty())
+                        <div class="form-text">No categories yet — add one from the Downloads listing page.</div>
+                    @endif
+                    @error('download_category_id')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col-md-4">
+                    <label for="sort_order" class="form-label">Display Order</label>
+                    <input type="number" min="0" class="form-control @error('sort_order') is-invalid @enderror"
+                        id="sort_order" name="sort_order"
+                        value="{{ old('sort_order', $download?->sort_order ?? ($nextSortOrder ?? 0)) }}">
+                    <div class="form-text">Lower numbers appear first. You can also drag rows on the listing page.</div>
+                    @error('sort_order')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
             <div class="mb-3">
                 <label for="description" class="form-label">Brief *</label>
                 <textarea class="form-control @error('description') is-invalid @enderror" id="description"

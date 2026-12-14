@@ -50,12 +50,20 @@
                                 </div>
 
                                 <div class="mb-3">
-                                    <label for="content" class="form-label">PDF Document <span class="text-danger">*</span></label>
-                                    <input type="file" class="form-control @error('content') is-invalid @enderror" id="content" name="content" accept="application/pdf" required>
+                                    <label for="content" class="form-label">Detailed Content (Summernote)</label>
+                                    <textarea class="form-control @error('content') is-invalid @enderror" id="content" name="content">{{ old('content') }}</textarea>
                                     @error('content')
                                         <div class="invalid-feedback">{{ $message }}</div>
                                     @enderror
-                                    <div class="form-text">Please upload a PDF document. Max size: 2MB.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label for="pdf_file" class="form-label">PDF Document</label>
+                                    <input type="file" class="form-control @error('pdf_file') is-invalid @enderror" id="pdf_file" name="pdf_file" accept="application/pdf">
+                                    @error('pdf_file')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                    <div class="form-text">Optional PDF document shown after the detailed content. Max size: 2MB.</div>
                                 </div>
                             </div>
 
@@ -244,6 +252,24 @@
                 const localDateTime = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
                 publishedAtField.value = localDateTime.toISOString().slice(0, 16);
             }
+        });
+
+        $(document).ready(function() {
+            $('#content').summernote({
+                placeholder: 'Write insight details here...',
+                tabsize: 2,
+                height: 350,
+                toolbar: [
+                    ['style', ['style']],
+                    ['font', ['bold', 'underline', 'clear']],
+                    ['color', ['color']],
+                    ['para', ['ul', 'ol', 'paragraph']],
+                    ['table', ['table']],
+                    ['insert', ['link', 'picture', 'video']],
+                    ['view', ['fullscreen', 'codeview', 'help']]
+                ]
+            });
+            $('.note-image-input').removeAttr('name');
         });
     </script>
 @endpush

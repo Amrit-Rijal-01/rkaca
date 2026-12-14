@@ -1,67 +1,157 @@
 @extends('new.layouts.sidebar')
 
 @push('seo')
-    {!! \App\Helpers\SeoHelper::meta($insight->title, $insight->meta_description ?: ($insight->excerpt ?: $insight->content), 'insight, ' . $insight->title) !!}
+    {!! \App\Helpers\SeoHelper::meta($insight->title, $insight->meta_description ?: ($insight->excerpt ?: strip_tags($insight->content ?? '')), 'insight, ' . $insight->title) !!}
 @endpush
 
 @section('styles')
     @include('new.layouts.links')
     <link rel="stylesheet" href="@versionedAsset('css/insights.css')">
     <style>
-            /* Article Content Styling */
+            /* ─── Summernote body content ──────────────────────── */
             .article-content {
-                font-size: 1.125rem;
-                line-height: 1.8;
-                color: #374151;
+                margin-bottom: 2.5rem;
             }
 
-            .article-content h2 {
-                @apply text-2xl md:text-3xl font-bold text-deep-chartered-blue mt-8 mb-4 border-l-4 border-fresh-teal pl-4;
+            .note-editable h1,
+            .note-editable h2,
+            .note-editable h3,
+            .note-editable h4,
+            .note-editable h5,
+            .note-editable h6 {
+                font-family: 'Lora', serif !important;
+                font-weight: 700 !important;
+                text-align: left !important;
+                margin-top: 2rem !important;
+                margin-bottom: 0.85rem !important;
+                position: static !important;
+                transform: none !important;
+                color: var(--primary) !important;
+                letter-spacing: 0.2px !important;
             }
 
-            .article-content h3 {
-                @apply text-xl md:text-2xl font-semibold text-deep-chartered-blue mt-6 mb-3;
+            .note-editable h2 {
+                font-size: 1.65rem !important;
             }
 
-            .article-content h4 {
-                @apply text-lg md:text-xl font-medium text-deep-chartered-blue mt-4 mb-2;
+            .note-editable h3 {
+                font-size: 1.35rem !important;
             }
 
-            .article-content p {
-                @apply mb-6 text-base md:text-lg leading-relaxed;
+            .note-editable h4 {
+                font-size: 1.15rem !important;
             }
 
-            .article-content ul,
-            .article-content ol {
-                @apply mb-6 pl-6;
+            .note-editable h3:hover {
+                color: var(--primary) !important;
+                transform: none !important;
             }
 
-            .article-content ul li {
-                @apply list-disc mb-3 text-base md:text-lg leading-relaxed;
+            .note-editable h3::after {
+                display: none !important;
             }
 
-            .article-content ol li {
-                @apply list-decimal mb-3 text-base md:text-lg leading-relaxed;
+            .note-editable ul,
+            .note-editable ol {
+                padding-left: 1.75rem !important;
+                margin-bottom: 1.5rem !important;
             }
 
-            .article-content blockquote {
-                @apply border-l-4 border-fresh-teal pl-6 italic my-8 text-gray-600 bg-gray-50 py-4 rounded-r-lg;
+            .note-editable ul {
+                list-style-type: disc !important;
             }
 
-            .article-content a {
-                @apply text-fresh-teal hover:text-deep-chartered-blue transition-colors underline;
+            .note-editable ol {
+                list-style-type: decimal !important;
             }
 
-            .article-content img {
-                @apply rounded-xl shadow-lg my-8 w-full hover:shadow-2xl transition-shadow duration-300;
+            .note-editable li {
+                list-style-type: inherit !important;
+                margin-bottom: 0.5rem !important;
+                padding-left: 0.25rem !important;
+                line-height: 1.7 !important;
+                color: #374151 !important;
             }
 
-            .article-content pre {
-                @apply bg-gray-900 text-green-400 rounded-xl p-6 overflow-x-auto my-6 shadow-lg;
+            .note-editable li::before {
+                display: none !important;
             }
 
-            .article-content code {
-                @apply bg-gray-100 px-3 py-1 rounded-md text-sm font-mono text-red-600;
+            .note-editable p {
+                margin-bottom: 1.25rem !important;
+                line-height: 1.8 !important;
+                color: #374151 !important;
+            }
+
+            .note-editable a {
+                color: var(--secondary) !important;
+                text-decoration: underline !important;
+            }
+
+            .note-editable table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                margin-bottom: 1.5rem !important;
+                border-radius: 10px !important;
+                overflow: hidden !important;
+            }
+
+            .note-editable table th,
+            .note-editable table td {
+                padding: 0.75rem 1rem !important;
+                border: 1px solid #e2e8f0 !important;
+                text-align: left !important;
+            }
+
+            .note-editable table th {
+                background: linear-gradient(135deg, var(--primary), var(--secondary)) !important;
+                color: #fff !important;
+                font-weight: 600 !important;
+            }
+
+            .note-editable table tr:nth-child(even) td {
+                background: rgba(0, 144, 212, 0.04) !important;
+            }
+
+            .note-editable img {
+                max-width: 100% !important;
+                height: auto !important;
+                border-radius: 12px !important;
+                margin: 1.25rem 0 !important;
+                box-shadow: 0 4px 20px var(--shadow) !important;
+            }
+
+            .note-editable blockquote {
+                border-left: 4px solid var(--secondary) !important;
+                padding: 1rem 1.5rem !important;
+                margin: 1.5rem 0 !important;
+                background: rgba(0, 144, 212, 0.05) !important;
+                border-radius: 0 10px 10px 0 !important;
+                color: var(--gray) !important;
+                font-style: italic !important;
+            }
+
+            .note-editable pre {
+                background: #0f172a !important;
+                color: #4ade80 !important;
+                border-radius: 12px !important;
+                padding: 1.25rem !important;
+                overflow-x: auto !important;
+                margin: 1.25rem 0 !important;
+            }
+
+            .note-editable code {
+                background: #f1f5f9 !important;
+                padding: 0.2rem 0.5rem !important;
+                border-radius: 6px !important;
+                font-size: 0.9em !important;
+                color: #dc2626 !important;
+            }
+
+            .note-editable iframe {
+                max-width: 100% !important;
+                border-radius: 12px !important;
+                margin: 1.25rem 0 !important;
             }
 
             /* Share card (match blog-detail) */
@@ -560,12 +650,12 @@
                         <div class="insight-meta-item">
                             <i class="fas fa-clock"></i>
                             <span>
-                                @if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf'))
-                                    PDF Document
-                                @elseif ($insight->read_time)
+                                @if ($insight->read_time)
                                     {{ $insight->read_time }} min read
-                                @else
-                                    {{ ceil(str_word_count(strip_tags($insight->content)) / 200) }} min read
+                                @elseif ($insight->content)
+                                    {{ max(1, (int) ceil(str_word_count(strip_tags($insight->content)) / 200)) }} min read
+                                @elseif ($insight->pdf_file)
+                                    PDF Document
                                 @endif
                             </span>
                         </div>
@@ -591,28 +681,31 @@
                         </div>
                     @endif
 
-                    <!-- Article Content -->
-                    @if ($insight->content && str_ends_with(strtolower($insight->content), '.pdf'))
+                    <!-- Article Content (Summernote) -->
+                    @if ($insight->content)
+                        <article class="article-content note-editable mb-8">
+                            {!! $insight->content !!}
+                        </article>
+                    @endif
+
+                    <!-- PDF Document (shown after detailed content) -->
+                    @if ($insight->pdf_file)
                         <div class="pdf-document-wrapper mb-8">
                             <div class="pdf-viewer-header">
                                 <div class="pdf-viewer-title">
                                     <i class="fas fa-file-pdf"></i>
                                     <span>{{ $insight->title }} (PDF Document)</span>
                                 </div>
-                                <a href="{{ asset('storage/' . $insight->content) }}" target="_blank" download
+                                <a href="{{ asset('storage/' . $insight->pdf_file) }}" target="_blank" download
                                     class="btn-pdf-download">
                                     <i class="fas fa-download"></i> Download PDF
                                 </a>
                             </div>
                             <div class="pdf-iframe-box">
-                                <iframe src="{{ asset('storage/' . $insight->content) }}" width="100%"
+                                <iframe src="{{ asset('storage/' . $insight->pdf_file) }}" width="100%"
                                     height="100%" style="border: none;"></iframe>
                             </div>
                         </div>
-                    @else
-                        <article class="article-content prose prose-enhanced prose-lg max-w-none">
-                            {!! $insight->content !!}
-                        </article>
                     @endif
 
                     <!-- Share Section -->
@@ -696,7 +789,7 @@
                                     </h3>
 
                                     <p class="text-gray-600 mb-6 leading-relaxed">
-                                        {{ Str::limit($related->excerpt ?: strip_tags($related->content), 120) }}
+                                        {{ Str::limit($related->excerpt ?: strip_tags($related->content ?? ''), 120) }}
                                     </p>
 
                                     <div

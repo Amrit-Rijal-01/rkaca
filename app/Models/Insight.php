@@ -22,6 +22,7 @@ class Insight extends Model
         'slug',
         'excerpt',
         'content',
+        'pdf_file',
         'featured_image',
         'category',
         'category_slug',
@@ -208,11 +209,14 @@ class Insight extends Model
             return $value;
         }
 
-        if ($this->content && str_ends_with(strtolower($this->content), '.pdf')) {
+        if ($this->content) {
+            return Str::limit(strip_tags($this->content), 160);
+        }
+
+        if ($this->pdf_file) {
             return 'Read the PDF document: '.$this->title;
         }
 
-        // Auto-generate excerpt from content
-        return Str::limit(strip_tags($this->content), 160);
+        return '';
     }
 }
