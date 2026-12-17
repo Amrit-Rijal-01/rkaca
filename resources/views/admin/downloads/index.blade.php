@@ -101,7 +101,7 @@
                                         <span class="text-muted">Uncategorized</span>
                                     @endif
                                 </td>
-                                <td><code>/other/downloads/{{ $download->slug }}</code></td>
+                                <td><code>/resources/downloads/{{ $download->slug }}</code></td>
                                 <td>{{ count($download->files) }}</td>
                                 <td>
                                     <form method="POST" action="{{ route('admin.downloads.toggle-status', $download) }}">

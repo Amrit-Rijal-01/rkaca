@@ -28,6 +28,16 @@
         .other-pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
         .other-sort { padding: 0.45rem 0.9rem; border: 1px solid #cbd5e1; border-radius: 8px; background: var(--white); color: var(--primary); font-weight: 500; font-size: 0.9rem; }
         .other-category-badge { align-self: flex-start; padding: 0.25rem 0.7rem; border-radius: 999px; background: rgba(0, 144, 212, 0.12); color: var(--primary); font-size: 0.78rem; font-weight: 600; }
+        .other-card--media { position: relative; padding: 0; min-height: 0; gap: 0; overflow: hidden; }
+        .other-card-media { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; background: linear-gradient(135deg, var(--primary), var(--secondary)); display: flex; align-items: center; justify-content: center; }
+        .other-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+        .other-card--media:hover .other-card-media img { transform: scale(1.03); }
+        .other-card-media-placeholder { color: rgba(255, 255, 255, 0.75); font-size: 2.5rem; }
+        .other-card-media .other-category-badge { position: absolute; top: 0.9rem; left: 0.9rem; z-index: 1; background: rgba(255, 255, 255, 0.92); color: var(--primary); backdrop-filter: blur(6px); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); }
+        .other-card-body { display: flex; flex-direction: column; flex: 1; gap: 0.75rem; padding: 1.5rem 1.75rem 1.75rem; }
+        .other-card--media h3 { margin-bottom: 0; font-size: clamp(1.25rem, 2.2vw, 1.45rem); line-height: 1.3; }
+        .other-card--media .other-more::after { content: ''; position: absolute; inset: 0; }
+        .other-card--media:focus-within { outline: 2px solid var(--secondary); outline-offset: 2px; }
     </style>
 @endsection
 
@@ -120,11 +130,11 @@
 
             @if ($htmlPages->isNotEmpty())
                 <section aria-labelledby="pages-heading" data-filter-section="pages" data-query-param="page_category">
-                    <h2 id="pages-heading">Pages</h2>
+                    <h2 id="pages-heading">Resources</h2>
                     @if ($htmlPageCategories->isNotEmpty() || $htmlPages->count() > 1)
                         <div class="other-controls">
                             @if ($htmlPageCategories->isNotEmpty())
-                                <div class="other-category-pills" role="group" aria-label="Filter pages by category">
+                                <div class="other-category-pills" role="group" aria-label="Filter resources by category">
                                     <button type="button" class="other-pill active" data-category="all" aria-pressed="true">All</button>
                                     @foreach ($htmlPageCategories as $category)
                                         <button type="button" class="other-pill" data-category="{{ $category->slug }}" aria-pressed="false">
@@ -138,7 +148,7 @@
                             @endif
 
                             @if ($htmlPages->count() > 1)
-                                <select id="pages-sort" class="other-sort" data-sort-select aria-label="Sort pages">
+                                <select id="pages-sort" class="other-sort" data-sort-select aria-label="Sort resources">
                                     <option value="order">Default Order</option>
                                     <option value="newest">Newest First</option>
                                     <option value="oldest">Oldest First</option>
@@ -156,17 +166,23 @@
                                 data-order="{{ $loop->index }}"
                                 data-date="{{ $htmlPage->created_at->timestamp }}"
                                 data-title="{{ mb_strtolower($htmlPage->title) }}">
-                                <article class="other-card">
-                                    @if ($htmlPage->category)
-                                        <span class="other-category-badge">{{ $htmlPage->category->name }}</span>
-                                    @endif
-                                    <h3>{{ $htmlPage->title }}</h3>
-                                    @if (filled($htmlPage->description))
-                                        <p>{{ $htmlPage->description }}</p>
-                                    @endif
-                                    <a class="other-more" href="{{ route('other.show', $htmlPage->slug) }}">
-                                        Open <i class="fas fa-arrow-right" aria-hidden="true"></i>
-                                    </a>
+                                <article class="other-card other-card--media">
+                                    <div class="other-card-media">
+                                        @if ($htmlPage->category)
+                                            <span class="other-category-badge">{{ $htmlPage->category->name }}</span>
+                                        @endif
+                                        @if ($htmlPage->og_image_url)
+                                            <img src="{{ $htmlPage->og_image_url }}" alt="" loading="lazy">
+                                        @else
+                                            <i class="fas fa-file-alt other-card-media-placeholder" aria-hidden="true"></i>
+                                        @endif
+                                    </div>
+                                    <div class="other-card-body">
+                                        <h3>{{ $htmlPage->title }}</h3>
+                                        <a class="other-more" href="{{ route('other.show', $htmlPage->slug) }}">
+                                            Open <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
                                 </article>
                             </div>
                         @endforeach

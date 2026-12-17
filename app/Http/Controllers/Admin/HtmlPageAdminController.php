@@ -311,7 +311,7 @@ class HtmlPageAdminController extends Controller
 
         if (HtmlPage::where('slug', $slug)->whereKeyNot($ignore?->id)->exists()) {
             throw ValidationException::withMessages([
-                $field => "A page with the URL \"/other/{$slug}\" already exists. Choose a different value.",
+                $field => "A page with the URL \"/resources/{$slug}\" already exists. Choose a different value.",
             ]);
         }
 

@@ -29,7 +29,7 @@
                                    id="title" name="title" value="{{ old('title') }}" maxlength="255">
                             <div class="form-text">
                                 Leave empty to use the file's &lt;title&gt; tag, or the filename. The page URL is
-                                /other/title-of-page unless customized under SEO Settings.
+                                /resources/title-of-page unless customized under SEO Settings.
                             </div>
                             @error('title')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -100,7 +100,7 @@
                         <div class="mb-3">
                             <label for="slug" class="form-label">URL Slug</label>
                             <div class="input-group">
-                                <span class="input-group-text">/other/</span>
+                                <span class="input-group-text">/resources/</span>
                                 <input type="text" class="form-control @error('slug') is-invalid @enderror"
                                        id="slug" name="slug" value="{{ old('slug') }}" maxlength="255" placeholder="auto-from-title">
                                 @error('slug')

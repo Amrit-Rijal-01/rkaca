@@ -19,7 +19,7 @@
                             <input type="text" class="form-control @error('title') is-invalid @enderror"
                                    id="title" name="title" value="{{ old('title', $htmlPage->title) }}" maxlength="255">
                             <div class="form-text">
-                                Changing the title keeps the existing URL (<code>/other/{{ $htmlPage->slug }}</code>). Edit
+                                Changing the title keeps the existing URL (<code>/resources/{{ $htmlPage->slug }}</code>). Edit
                                 the URL Slug in SEO Settings if you want to change the link.
                             </div>
                             @error('title')
@@ -104,7 +104,7 @@
                         <div class="mb-3">
                             <label for="slug" class="form-label">URL Slug</label>
                             <div class="input-group">
-                                <span class="input-group-text">/other/</span>
+                                <span class="input-group-text">/resources/</span>
                                 <input type="text" class="form-control @error('slug') is-invalid @enderror"
                                        id="slug" name="slug" value="{{ old('slug', $htmlPage->slug) }}" maxlength="255">
                                 @error('slug')

@@ -434,13 +434,18 @@ Route::get('/consultation', function () {
     return view('new.consultation');
 })->name('consultation');
 
-// "Other" hub and downloads
-Route::get('/other', [FrontDownloadController::class, 'index'])->name('other.index');
-Route::get('/other/downloads/{slug}', [FrontDownloadController::class, 'show'])->name('other.download');
+// Resources hub and downloads (route names kept as other.* for existing navigation_settings rows)
+Route::get('/resources', [FrontDownloadController::class, 'index'])->name('other.index');
+Route::get('/resources/downloads/{slug}', [FrontDownloadController::class, 'show'])->name('other.download');
 
 // Uploaded HTML pages
-Route::get('/other-pages/{slug}/frame', [FrontHtmlPageController::class, 'frame'])->name('other.frame');
-Route::get('/other/{slug}', [FrontHtmlPageController::class, 'show'])->name('other.show');
+Route::get('/resources/{slug}/frame', [FrontHtmlPageController::class, 'frame'])->name('other.frame');
+Route::get('/resources/{slug}', [FrontHtmlPageController::class, 'show'])->name('other.show');
+
+// Redirect legacy /other URLs
+Route::permanentRedirect('/other', '/resources');
+Route::permanentRedirect('/other/downloads/{slug}', '/resources/downloads/{slug}');
+Route::permanentRedirect('/other/{slug}', '/resources/{slug}');
 
 // SEO routes
 Route::get('/sitemap.xml', [FrontSitemapController::class, 'index'])->name('sitemap');

@@ -101,7 +101,7 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <code>/other/{{ $htmlPage->slug }}</code>
+                                    <code>/resources/{{ $htmlPage->slug }}</code>
                                     @if ($htmlPage->no_index)
                                         <span class="badge bg-warning text-dark ms-1" title="Hidden from search engines">noindex</span>
                                     @endif
